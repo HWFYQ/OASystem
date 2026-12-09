@@ -27,6 +27,7 @@ upload/
 
 # ===== 私有文件（不入库） =====
 docs/
+database/
 README.full.md
 migrate-aoa-company.sql
 oasys-mysql8.sql
