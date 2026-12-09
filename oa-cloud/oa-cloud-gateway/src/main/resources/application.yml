@@ -1,0 +1,249 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: oa-cloud-gateway
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        enabled: false          # 默认关闭 Nacos 发现, 需要集群时手动改为 true
+      config:
+        enabled: false          # 默认关闭 Nacos 配置中心
+    gateway:
+      discovery:
+        locator:
+          enabled: false        # 关闭从注册中心动态路由
+
+      # 全局跨域
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-headers: "*"
+            allowed-methods: "*"
+            allow-credentials: true
+            exposed-headers:
+              - "Authorization"
+              - "Content-Disposition"
+
+      # 默认使用固定端口直连 (单机开发模式, 无需 Nacos)
+      # 需要集群 + Nacos 时可切换到 lb://oa-cloud-xxx 形式
+      # ====== 核心约定：前端 /api/{svc}/... → Gateway Rewrite /{svc}/api/... → 后端 context-path=/{svc} + @RequestMapping("/api/mod") 拼接 ======
+      # 统一后 ServletPath(去掉context-path) = "/api/mod"，与后端 @RequestMapping("/api/mod") 完全匹配
+      # 裸路径兼容路由则：/api/xxx/... → /{owner-svc}/api/xxx/... (xxx 就是 submod 名, 不重复svc)
+      routes:
+        # ===== 裸路径兼容路由 (前端没带svc前缀) 放到最前 =====
+      # 规则：所有Rewrite最终必须是 /{svc}/api/{svc}/xxx，和下游 Controller @RequestMapping("/api/{svc}") 对齐
+      # context-path=/{svc} 去掉后 ServletPath=/api/{svc}/xxx，正好匹配 @RequestMapping("/api/{svc}") + @GetMapping("/xxx")
+        - id: oa-cloud-unreadcount-fallback
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/unreadCount/**
+          # 裸 /api/unreadCount → /notice/api/notice/unreadCount (NoticeController @RequestMapping="/api/notice" + unreadCount)
+          filters:
+            - RewritePath=/api/unreadCount(?<q>.*), /notice/api/notice/unreadCount$\{q}
+
+        - id: oa-cloud-myunreadcount-mail
+          uri: http://localhost:8087
+          predicates:
+            - Path=/api/mailUnread/**
+          filters:
+            - RewritePath=/api/mailUnread(?<q>.*), /mail/api/mail/unreadCount$\{q}
+
+        - id: oa-cloud-discuss-reply
+          uri: http://localhost:8088
+          predicates:
+            - Path=/api/reply/**
+          filters:
+            - RewritePath=/api/reply/(?<r>.*), /discuss/api/discuss/reply/$\{r}
+
+        - id: oa-cloud-discuss-vote
+          uri: http://localhost:8088
+          predicates:
+            - Path=/api/vote/**
+          filters:
+            - RewritePath=/api/vote/(?<r>.*), /discuss/api/discuss/vote/$\{r}
+
+        - id: oa-cloud-file-note
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/note/**
+          filters:
+            - RewritePath=/api/note/(?<r>.*), /file/api/file/note/$\{r}
+
+        # ===== process/task 额外裸路径兼容: 前端历史代码可能直接请求 /api/myTodo、/api/myReceived、/api/page =====
+        - id: oa-cloud-process-mytodo-fallback
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/myTodo/**
+          # /api/myTodo → /process/api/process/myTodo (ProcessController @RequestMapping="/api/process" + myTodo)
+          filters:
+            - RewritePath=/api/myTodo(?<q>.*), /process/api/process/myTodo$\{q}
+
+        - id: oa-cloud-process-page-fallback
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/processPage/**
+          filters:
+            - RewritePath=/api/processPage(?<q>.*), /process/api/process/page$\{q}
+
+        - id: oa-cloud-task-myreceived-fallback
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/myReceived/**
+          # /api/myReceived → /task/api/task/myReceived (TaskController @RequestMapping="/api/task" + myReceived)
+          filters:
+            - RewritePath=/api/myReceived(?<q>.*), /task/api/task/myReceived$\{q}
+
+        - id: oa-cloud-task-page-fallback
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/taskPage/**
+          filters:
+            - RewritePath=/api/taskPage(?<q>.*), /task/api/task/page$\{q}
+
+        # ===== 9 大微服务标准路由 /api/{svc}/** → /{svc}/api/{svc}/** =====
+        # 关键说明（为什么必须重复两次 {svc} 段）：
+        #   后端 Controller 统一约定: @RequestMapping("/api/{svc}")  例: ProcessController -> "/api/process"
+        #   context-path: /{svc}                              例: process服务 -> server.servlet.context-path=/process
+        #   所以期望 ServletPath(去掉context-path) = "/api/process/myTodo" = @RequestMapping("/api/process") + @GetMapping("/myTodo")
+        #   => 经过 Gateway Rewrite 后的完整路径必须是 /process/api/process/myTodo
+        #   => Rewrite 规则必须是: /api/process/myTodo -> /process/api/process/myTodo (重复一段 process)
+        # 之前用短路径 /process/api/myTodo 导致 ServletPath=/api/myTodo，和 /api/process/myTodo 不匹配
+        # 从而 Spring DispatcherServlet 找不到 Handler，就抛 NoResourceFoundException: No static resource api/myTodo
+        - id: oa-cloud-system
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/system/**
+          # /api/system/user/login → /system/api/system/user/login (System/UserController @RequestMapping="/api/system/user")
+          filters:
+            - RewritePath=/api/system/(?<remaining>.*), /system/api/system/$\{remaining}
+
+        - id: oa-cloud-salary
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/salary/**
+          filters:
+            - RewritePath=/api/salary/(?<remaining>.*), /system/api/salary/$\{remaining}
+
+        - id: oa-cloud-attendance
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/attendance/**
+          # /api/attendance/attend/page → /attendance/api/attendance/attend/page (AttendController @RequestMapping="/api/attendance/attend")
+          filters:
+            - RewritePath=/api/attendance/(?<remaining>.*), /attendance/api/attendance/$\{remaining}
+
+        - id: oa-cloud-process
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/process,/api/process/**
+          # /api/process/myTodo → /process/api/process/myTodo (ProcessController @RequestMapping="/api/process")
+          filters:
+            - RewritePath=/api/process(?<remaining>/?.*), /process/api/process$\{remaining}
+
+        - id: oa-cloud-task
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/task,/api/task/**
+          # /api/task/myReceived → /task/api/task/myReceived (TaskController @RequestMapping="/api/task")
+          filters:
+            - RewritePath=/api/task/?(?<remaining>.*), /task/api/task/$\{remaining}
+
+        - id: oa-cloud-notice
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/notice/**
+          # /api/notice/unreadCount → /notice/api/notice/unreadCount (NoticeController @RequestMapping="/api/notice")
+          filters:
+            - RewritePath=/api/notice/(?<remaining>.*), /notice/api/notice/$\{remaining}
+
+        - id: oa-cloud-file
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/file/**
+          # /api/file/page → /file/api/file/page (FileController @RequestMapping="/api/file")
+          filters:
+            - RewritePath=/api/file/(?<remaining>.*), /file/api/file/$\{remaining}
+
+        - id: oa-cloud-mail
+          uri: http://localhost:8087
+          predicates:
+            - Path=/api/mail/**
+          # /api/mail/unreadCount → /mail/api/mail/unreadCount (MailController @RequestMapping="/api/mail")
+          filters:
+            - RewritePath=/api/mail/(?<remaining>.*), /mail/api/mail/$\{remaining}
+
+        - id: oa-cloud-discuss
+          uri: http://localhost:8088
+          predicates:
+            - Path=/api/discuss/**
+          # /api/discuss/page → /discuss/api/discuss/page (DiscussController @RequestMapping="/api/discuss")
+          filters:
+            - RewritePath=/api/discuss/(?<remaining>.*), /discuss/api/discuss/$\{remaining}
+
+        - id: oa-cloud-address
+          uri: http://localhost:8089
+          predicates:
+            - Path=/api/address,/api/address/**
+          # 兼容根路径 POST /api/address 及其子路径，转至 AddressController。
+          filters:
+            - RewritePath=/api/address(?<remaining>/?.*), /address/api/address$\{remaining}
+
+        # 公司接口也在 address 服务里（CompanyController @RequestMapping="/api/company"）
+        - id: oa-cloud-address-company
+          uri: http://localhost:8089
+          predicates:
+            - Path=/api/company,/api/company/**
+          filters:
+            - RewritePath=/api/company(?<remaining>/?.*), /address/api/company$\{remaining}
+
+        - id: oa-cloud-ai
+          uri: http://localhost:8090
+          predicates:
+            - Path=/api/ai,/api/ai/**
+          filters:
+            - RewritePath=/api/ai/?(?<remaining>.*), /ai/api/ai/$\{remaining}
+
+        - id: oa-cloud-im
+          uri: http://localhost:8091
+          predicates:
+            - Path=/api/im,/api/im/**
+          filters:
+            - RewritePath=/api/im/?(?<remaining>.*), /im/api/im/$\{remaining}
+
+        - id: oa-cloud-screen
+          uri: http://localhost:8092
+          predicates:
+            - Path=/api/screen,/api/screen/**
+          filters:
+            - RewritePath=/api/screen/?(?<remaining>.*), /screen/api/screen/$\{remaining}
+
+        # 业务单据总线服务（context-path: /biz）
+        - id: oa-cloud-biz
+          uri: http://localhost:8093
+          predicates:
+            - Path=/api/biz,/api/biz/**
+          filters:
+            - RewritePath=/api/biz/?(?<remaining>.*), /biz/api/biz/$\{remaining}
+
+        # 工程项目业务服务（context-path: /pms）
+        - id: oa-cloud-rdm
+          uri: http://localhost:8094
+          predicates:
+            - Path=/api/rdm,/api/rdm/**
+          filters:
+            - RewritePath=/api/rdm/?(?<remaining>.*), /rdm/api/rdm/$\{remaining}
+
+# Actuator 暴露端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always

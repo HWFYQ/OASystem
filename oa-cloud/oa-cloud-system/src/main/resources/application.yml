@@ -1,0 +1,91 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /system
+
+spring:
+  application:
+    name: oa-cloud-system
+  profiles:
+    active: dev
+  # ============================================================
+  # 单机开发模式：不起 Nacos，用 SimpleDiscoveryClient 把服务名映射到固定地址
+  # （system 需要调 mail 发工资条邮件、调 ai 做会议纪要，走 Feign 但不需要注册中心）
+  # ============================================================
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+    discovery:
+      client:
+        simple:
+          instances:
+            oa-cloud-mail:
+              - uri: ${OA_MAIL_URL:http://localhost:8087}
+            oa-cloud-ai:
+              - uri: ${OA_AI_URL:http://localhost:8090}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/oasys?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      test-while-idle: true
+      validation-query: SELECT 1
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+
+# MyBatis Plus
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.oacloud.system.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      table-prefix: aoa_
+
+# Knife4j / OpenAPI
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'system'
+      display-name: '系统服务接口'
+      paths-to-match: '/**'
+      packages-to-scan: com.oacloud.system.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# 自定义配置
+oa:
+  jwt:
+    secret: oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+    expire: 86400000
+  file:
+    root-path: ./data/files
+    img-path: ./data/images
+    attachment-path: ./data/attachments

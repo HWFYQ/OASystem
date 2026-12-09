@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oacloud.system.mapper.AuditMapper">
+
+    <sql id="auditColumns">
+        a.audit_id AS auditId,
+        a.audit_type AS auditType,
+        a.user_id AS userId,
+        a.user_name AS userName,
+        u.user_realname AS userRealname,
+        d.dept_name AS deptName,
+        a.title,
+        a.model,
+        a.url,
+        a.ip,
+        a.browser,
+        a.device_type AS deviceType,
+        a.status,
+        a.extra,
+        a.create_time AS createTime
+    </sql>
+
+    <sql id="auditWhere">
+        <where>
+            <if test="query.userId != null">
+                AND a.user_id = #{query.userId}
+            </if>
+            <if test="query.auditType != null and query.auditType != ''">
+                AND a.audit_type = #{query.auditType}
+            </if>
+            <if test="query.status != null">
+                AND a.status = #{query.status}
+            </if>
+            <if test="query.model != null and query.model != ''">
+                AND a.model = #{query.model}
+            </if>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (
+                    a.user_name LIKE CONCAT('%', #{query.keyword}, '%')
+                    OR u.user_realname LIKE CONCAT('%', #{query.keyword}, '%')
+                    OR a.title LIKE CONCAT('%', #{query.keyword}, '%')
+                    OR a.url LIKE CONCAT('%', #{query.keyword}, '%')
+                    OR a.ip LIKE CONCAT('%', #{query.keyword}, '%')
+                )
+            </if>
+            <if test="query.startTime != null">
+                AND a.create_time &gt;= #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                AND a.create_time &lt;= #{query.endTime}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectAuditPage" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="auditColumns" />
+        FROM aoa_audit a
+        LEFT JOIN aoa_user u ON a.user_id = u.user_id
+        LEFT JOIN aoa_dept d ON u.dept_id = d.dept_id
+        <include refid="auditWhere" />
+        ORDER BY a.create_time DESC, a.audit_id DESC
+    </select>
+
+    <select id="selectAuditDetail" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="auditColumns" />
+        FROM aoa_audit a
+        LEFT JOIN aoa_user u ON a.user_id = u.user_id
+        LEFT JOIN aoa_dept d ON u.dept_id = d.dept_id
+        WHERE a.audit_id = #{auditId}
+    </select>
+
+    <select id="selectAuditOverview" resultType="java.util.LinkedHashMap">
+        SELECT
+            COUNT(*) AS total,
+            COALESCE(SUM(CASE WHEN a.status = 1 THEN 1 ELSE 0 END), 0) AS successCount,
+            COALESCE(SUM(CASE WHEN a.status = 0 THEN 1 ELSE 0 END), 0) AS failureCount,
+            COALESCE(SUM(CASE WHEN a.audit_type = 'LOGIN' THEN 1 ELSE 0 END), 0) AS loginCount,
+            COALESCE(SUM(CASE WHEN a.audit_type = 'OPERATION' THEN 1 ELSE 0 END), 0) AS operationCount,
+            COALESCE(SUM(CASE WHEN DATE(a.create_time) = CURRENT_DATE THEN 1 ELSE 0 END), 0) AS todayCount,
+            COUNT(DISTINCT a.user_id) AS userCount
+        FROM aoa_audit a
+        LEFT JOIN aoa_user u ON a.user_id = u.user_id
+        <include refid="auditWhere" />
+    </select>
+
+    <select id="selectAuditModels" resultType="java.lang.String">
+        SELECT DISTINCT model
+        FROM aoa_audit
+        WHERE model IS NOT NULL AND model != ''
+        ORDER BY model
+        LIMIT 100
+    </select>
+
+    <select id="selectAuditExport" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="auditColumns" />
+        FROM aoa_audit a
+        LEFT JOIN aoa_user u ON a.user_id = u.user_id
+        LEFT JOIN aoa_dept d ON u.dept_id = d.dept_id
+        <include refid="auditWhere" />
+        ORDER BY a.create_time DESC, a.audit_id DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

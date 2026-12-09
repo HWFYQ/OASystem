@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OA 移动端 · 手机外壳预览</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: radial-gradient(circle at 50% 20%, #2a2f3a 0%, #12151b 60%, #0b0d11 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      color: #e5e7eb;
+      overflow: hidden;
+    }
+
+    /* 顶部工具栏 */
+    .toolbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 10px;
+      background: rgba(17, 20, 26, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+
+    select, button {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #1c212b;
+      color: #e5e7eb;
+      font-size: 12px;
+      cursor: pointer;
+      outline: none;
+      max-width: 46vw;
+    }
+    button:hover, select:hover { border-color: #3b82f6; }
+    button:active { background: #253044; }
+
+    /* 窄窗口（HBuilderX 内置浏览器）下自动压缩，不换行、不溢出 */
+    #deviceSelect { flex: 1 1 0; min-width: 0; }
+    #urlSelect { flex: 0 0 66px; }
+    #reloadBtn, #openBtn { flex: 0 0 auto; padding: 0 10px; }
+
+    /* 舞台：负责把手机缩放居中 */
+    .stage {
+      position: fixed;
+      inset: 52px 0 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* 手机外壳 */
+    .device {
+      position: relative;
+      padding: 13px;
+      border-radius: 58px;
+      background: linear-gradient(145deg, #3a3f4a, #171a20 30%, #0c0e12 70%, #2c313b);
+      box-shadow:
+        0 0 0 2px #0a0c10,
+        0 30px 80px rgba(0, 0, 0, 0.75);
+      transform-origin: center center;
+    }
+
+    /* 侧边按键 */
+    .device::before,
+    .device::after {
+      content: '';
+      position: absolute;
+      width: 3px;
+      border-radius: 3px;
+      background: linear-gradient(#4b515d, #23272f);
+    }
+    .device::before { left: -3px; top: 140px; height: 66px; }   /* 音量键 */
+    .device::after  { right: -3px; top: 168px; height: 96px; }  /* 电源键 */
+
+    /* 屏幕区域 */
+    .screen {
+      position: relative;
+      overflow: hidden;
+      border-radius: 46px;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 灵动岛 */
+    .island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 34px;
+      border-radius: 20px;
+      background: #05060a;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+    }
+    .island::after {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #34405a, #0a0d14 65%);
+      box-shadow: inset 0 0 2px #4b5b7a;
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #f4f6fb;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- 顶部工具栏：只保留机型、地址、刷新 -->
+  <div class="toolbar">
+    <select id="deviceSelect" title="选择机型">
+      <option value="iphone17promax" selected>iPhone 17 Pro Max</option>
+      <option value="iphone17pro">iPhone 17 Pro</option>
+      <option value="iphone17">iPhone 17</option>
+      <option value="iphone16promax">iPhone 16 Pro Max</option>
+      <option value="iphone15promax">iPhone 15 Pro Max</option>
+      <option value="iphone14promax">iPhone 14 Pro Max</option>
+      <option value="pixel7">Pixel 7</option>
+      <option value="iphonese">iPhone SE</option>
+    </select>
+    <select id="urlSelect" title="预览地址">
+      <option value="home" selected>首页</option>
+      <option value="login">登录页</option>
+    </select>
+    <button id="reloadBtn" title="刷新">刷新</button>
+    <button id="openBtn" title="新窗口打开">↗</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+        <!-- 平板的机型不显示灵动岛；iPhone 显示 -->
+        <div class="island" id="island"></div>
+        <iframe id="phoneFrame" src="about:blank" title="OA H5 预览"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 机型配置：CSS 逻辑像素（与外框比例一致）
+     * 如需新增机型，在这里补一行即可。
+     */
+    const DEVICES = {
+      iphone17promax: { w: 440, h: 956, radius: 50, notch: true },
+      iphone17pro:    { w: 402, h: 874, radius: 46, notch: true },
+      iphone17:       { w: 402, h: 874, radius: 46, notch: true },
+      iphone16promax: { w: 440, h: 956, radius: 50, notch: true },
+      iphone15promax: { w: 430, h: 932, radius: 46, notch: true },
+      iphone14promax: { w: 430, h: 932, radius: 46, notch: true },
+      pixel7:         { w: 412, h: 915, radius: 40, notch: false },
+      iphonese:       { w: 375, h: 667, radius: 34, notch: false }
+    }
+
+    const stage = document.getElementById('stage')
+    const device = document.getElementById('device')
+    const screen = document.getElementById('screen')
+    const island = document.getElementById('island')
+    const frame = document.getElementById('phoneFrame')
+    const deviceSelect = document.getElementById('deviceSelect')
+    const urlSelect = document.getElementById('urlSelect')
+
+    /**
+     * 预览地址：优先取 ?url= 参数；否则用当前页面的同源地址。
+     * 这样不管 H5 服务跑在 5180 还是 HBuilderX 起的 5181，都能正确加载。
+     * 直接双击文件（file://）时回退到 localhost:5180。
+     */
+    const params = new URLSearchParams(location.search)
+    const isHttp = location.protocol === 'http:' || location.protocol === 'https:'
+    const baseUrl = params.get('url') || (isHttp ? location.origin : 'http://localhost:5180')
+
+    function applyUrl(key) {
+      // raw=1 让 dev server 跳过外壳、返回真正的 H5 应用，避免 iframe 递归
+      const rawBase = baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'raw=1'
+      frame.src = key === 'login'
+        ? rawBase + '#/pages/login/login'
+        : rawBase
+    }
+
+    let current = DEVICES.iphone17promax
+
+    /** 根据机型尺寸设置屏幕，并按可用空间等比缩放 */
+    function applyDevice(key) {
+      current = DEVICES[key] || DEVICES.iphone17promax
+      screen.style.width = current.w + 'px'
+      screen.style.height = current.h + 'px'
+      screen.style.borderRadius = current.radius + 'px'
+      island.style.display = current.notch ? 'flex' : 'none'
+      rescale()
+    }
+
+    /** 让整台手机始终完整显示在窗口里 */
+    function rescale() {
+      const padding = 90
+      const availW = window.innerWidth - padding
+      const availH = window.innerHeight - 56 - padding
+      const fullW = current.w + 26
+      const fullH = current.h + 26
+      const scale = Math.min(1, availW / fullW, availH / fullH)
+      device.style.transform = 'scale(' + scale.toFixed(4) + ')'
+    }
+
+    deviceSelect.addEventListener('change', (e) => applyDevice(e.target.value))
+    urlSelect.addEventListener('change', (e) => applyUrl(e.target.value))
+    document.getElementById('reloadBtn').addEventListener('click', () => {
+      frame.src = frame.src
+    })
+    document.getElementById('openBtn').addEventListener('click', () => {
+      window.open(frame.src, '_blank')
+    })
+
+    window.addEventListener('resize', rescale)
+
+    applyDevice('iphone17promax')
+    applyUrl('home')
+  </script>
+</body>
+</html>

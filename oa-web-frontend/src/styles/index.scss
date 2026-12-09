@@ -1,0 +1,2380 @@
+/* 全局样式 */
+@use './rdm-theme';
+
+:root {
+  --oa-primary: #2878f0;
+  --oa-success: #21b792;
+  --oa-warning: #f2a33a;
+  --oa-danger:  #ef5f72;
+  --oa-bg: #f5f7fb;
+  --oa-sidebar-bg: #ffffff;
+  --oa-sidebar-text: #71809a;
+  --oa-header-height: 64px;
+  --oa-sidebar-width: 236px;
+  --oa-text: #1d2b4d;
+  --oa-muted: #8b98ae;
+  --oa-border: #e8edf5;
+  --oa-surface: #ffffff;
+  --oa-surface-muted: #f8faff;
+  --oa-hover: #f2f6fd;
+  --oa-primary-soft: color-mix(in srgb, var(--oa-primary) 11%, transparent);
+  --oa-shadow: rgba(33, 56, 93, .06);
+  --oa-control-height: 40px;
+  --oa-dialog-bg: #ffffff;
+  --oa-backdrop: none;
+  --oa-logo-bg: linear-gradient(135deg, #6b9be0 0%, #4a7fd4 100%);
+  --oa-logo-shadow: none;
+  --oa-app-background: var(--oa-bg);
+
+  /* 考勤表盘：一套随主题走的盘面配色，每个主题在各自的 [data-theme] 块里覆盖 */
+  --dial-bg: radial-gradient(circle at 50% 16%, #fff 0%, #f6faff 58%, #e8f1ff 100%);
+  --dial-border: #c3d8f4;
+  --dial-shadow: 0 20px 42px -24px rgba(23, 63, 128, .5), inset 0 1px 0 rgba(255, 255, 255, .85);
+  --dial-on: #16264a;
+  --dial-off: #e3ebf8;
+  --dial-dim: #9aacc6;
+  --dial-accent: var(--oa-primary);
+  --dial-tick: #bdd2ee;
+  --dial-tick-major: #9db6d9;
+  --dial-label: #96a4b9;
+  --dial-divider: #dbe6f5;
+  /* 光束与光晕的强度：浅底上要压淡，深底上可以放开 */
+  --dial-beam-alpha: 26%;
+  --dial-glow-alpha: 20%;
+
+  /* Element Plus 折叠菜单弹出层：统一 hover 配色，避免主题变量冲突导致黑底 */
+  --el-menu-hover-bg-color: var(--oa-hover);
+  --el-menu-hover-text-color: var(--oa-primary);
+}
+
+/* 折叠菜单弹出层在 body 下渲染，全局兜底；
+   Element Plus 默认用 background-color + 自身变量，这里用 body 前缀提权、直接写 var(--oa-hover) */
+body .el-menu--popup .el-menu-item:hover,
+body .el-menu--popup .el-sub-menu__title:hover,
+body .el-menu--popup-container .el-menu-item:hover,
+body .el-popper.el-menu--popup .el-menu-item:hover {
+  background-color: var(--oa-hover) !important;
+  color: var(--oa-primary) !important;
+}
+
+:root[data-theme='dark'] {
+  /* 深色主题：沿用参考图的黑盘 + 红色点缀 */
+  --dial-bg: radial-gradient(circle at 50% 64%, #2a1210 0%, #150c0d 34%, #0a0a0c 70%, #050506 100%);
+  --dial-border: #2b2d34;
+  --dial-shadow: 0 22px 46px -26px rgba(6, 10, 24, .78), inset 0 1px 0 rgba(255, 255, 255, .05);
+  --dial-on: #f3f4f7;
+  --dial-off: #23252b;
+  --dial-dim: #c6c9d1;
+  --dial-accent: #ff4a34;
+  --dial-tick: #7f838d;
+  --dial-tick-major: #e9ebef;
+  --dial-label: #8d919c;
+  --dial-divider: #3b3e46;
+  --dial-beam-alpha: 55%;
+  --dial-glow-alpha: 50%;
+
+  --oa-bg: #17191e;
+  --oa-sidebar-bg: #1f2229;
+  --oa-sidebar-text: #aeb5c0;
+  --oa-text: #eef0f4;
+  --oa-muted: #99a1ae;
+  --oa-border: #353a44;
+  --oa-surface: #20242b;
+  --oa-surface-muted: #191c22;
+  --oa-hover: #2a2f38;
+  --oa-shadow: rgba(0, 0, 0, .22);
+  --oa-dialog-bg: #20242b;
+  --oa-logo-bg: #181b21;
+  --el-bg-color: #20242b;
+  --el-menu-hover-bg-color: var(--oa-hover);
+  --el-menu-hover-text-color: var(--oa-primary);
+  --el-bg-color-overlay: #282d36;
+  --el-fill-color-blank: #20242b;
+  /* --el-fill-color 是分页按钮底、禁用输入框等一大批组件的填充色，漏了它会回落到 Element 的浅灰 #f0f2f5 */
+  --el-fill-color: #2a2f38;
+  --el-fill-color-light: #2a2f38;
+  --el-fill-color-lighter: #252a32;
+  --el-border-color: #3b414c;
+  --el-border-color-light: #353a44;
+  --el-text-color-primary: #eef0f4;
+  --el-text-color-regular: #c5cad3;
+  --el-text-color-secondary: #99a1ae;
+  /* Element 的 light-9/8 变体是按钮、tag、alert 的浅色底，深色主题下必须压深 */
+  --el-color-primary-light-9: #1d2b42;
+  --el-color-primary-light-8: #24344f;
+  --el-color-success-light-9: #1a2f2b;
+  --el-color-success-light-8: #21403a;
+  --el-color-warning-light-9: #322a1c;
+  --el-color-warning-light-8: #433726;
+  --el-color-danger-light-9: #3a2530;
+  --el-color-danger-light-8: #4a2f3b;
+  --el-color-info-light-9: #262b33;
+  --el-color-info-light-8: #313842;
+  --el-button-disabled-bg-color: #23272e;
+  --el-button-disabled-text-color: #6d747e;
+  --el-button-disabled-border-color: #333942;
+  /* 禁用态按钮的背景取各类型的 light-5，不压深会是浅蓝/浅红一块 */
+  --el-color-primary-light-5: #2f4668;
+  --el-color-success-light-5: #2f5a51;
+  --el-color-warning-light-5: #6a5732;
+  --el-color-danger-light-5: #7a4650;
+  --el-color-info-light-5: #4a515c;
+}
+
+:root[data-theme='midnight'] {
+  /* 午夜蓝主题：深蓝盘面 + 亮蓝点阵，accent 用 #4b7dff 呼应午夜蓝 */
+  --dial-bg: radial-gradient(circle at 50% 64%, #16386b 0%, #0d2247 34%, #081530 70%, #060e20 100%);
+  --dial-border: #365888;
+  --dial-shadow: 0 22px 46px -26px rgba(0, 8, 28, .62), inset 0 1px 0 rgba(115, 158, 231, .16);
+  --dial-on: #eef5ff;
+  --dial-off: #17304f;
+  --dial-dim: #a4b8d8;
+  --dial-accent: #4b7dff;
+  --dial-tick: #35548a;
+  --dial-tick-major: #dceaff;
+  --dial-label: #8da1c2;
+  --dial-divider: #29446f;
+  --dial-beam-alpha: 52%;
+  --dial-glow-alpha: 46%;
+
+  --oa-bg: #071326;
+  --oa-sidebar-bg: #08162e;
+  --oa-sidebar-text: #a4b8d8;
+  --oa-text: #edf5ff;
+  --oa-muted: #a4b8d8;
+  --oa-border: #29446f;
+  --oa-surface: #102442;
+  --oa-surface-muted: #0c1c35;
+  --oa-hover: #193865;
+  --oa-primary-soft: #1a3d75;
+  --oa-shadow: rgba(0, 8, 28, .35);
+  --oa-dialog-bg: #102442;
+  --oa-logo-bg: #0e2b5b;
+  --oa-logo-shadow: inset -1px 0 #365d9b;
+  --el-menu-hover-bg-color: var(--oa-hover);
+  --el-menu-hover-text-color: var(--oa-primary);
+  --oa-app-background: linear-gradient(145deg, #071326, #102a55 65%, #091a33);
+  --el-bg-color: #0c1c35;
+  --el-bg-color-overlay: #102442;
+  --el-fill-color-blank: #0c1c35;
+  --el-fill-color: #122847;
+  --el-fill-color-light: #122847;
+  --el-fill-color-lighter: #10223f;
+  --el-border-color: #29446f;
+  --el-border-color-light: #20395f;
+  /* 进度条轨道等组件用的是 lighter / extra-light，缺了会回落到 Element 的 #ebeef5 白 */
+  --el-border-color-lighter: #1c3157;
+  --el-border-color-extra-light: #16305a;
+  --el-text-color-primary: #edf5ff;
+  --el-text-color-regular: #c2d0e8;
+  --el-text-color-secondary: #8da1c2;
+  --el-mask-color: rgba(0, 5, 16, .78);
+
+  /* 深色底上 Element 的浅色底变体必须一起压深，否则 tag / 禁用按钮 / 行着色会残留白底。
+     dark 主题在 60 行那个块里已经写过一遍，midnight 之前漏了整组，表格和标签一直是亮的 */
+  --el-color-primary-light-9: #14294a;
+  --el-color-primary-light-8: #1a3358;
+  --el-color-success-light-9: #102b2e;
+  --el-color-success-light-8: #16393c;
+  --el-color-warning-light-9: #2c2417;
+  --el-color-warning-light-8: #3a3020;
+  --el-color-danger-light-9: #2f1a26;
+  --el-color-danger-light-8: #3d2230;
+  --el-color-info-light-9: #1c2b45;
+  --el-color-info-light-8: #23344f;
+  --el-color-primary-light-5: #2b4a75;
+  --el-color-success-light-5: #2a5a52;
+  --el-color-warning-light-5: #6a5732;
+  --el-color-danger-light-5: #7a4650;
+  --el-color-info-light-5: #40536e;
+  /* tag 的描边用 light-7，缺了会回落到 Element 的亮蓝 / 亮绿 */
+  --el-color-primary-light-7: #1e3c66;
+  --el-color-success-light-7: #1b4440;
+  --el-color-warning-light-7: #4a3c22;
+  --el-color-danger-light-7: #4a2837;
+  --el-color-info-light-7: #2b3d59;
+  --el-button-disabled-bg-color: #13233d;
+  --el-button-disabled-text-color: #6b7f9c;
+  --el-button-disabled-border-color: #2a4266;
+
+  /* 表格变量直接写在根上：sheet 等新模块不依赖 .layout-container 前缀也能跟随主题 */
+  --el-table-bg-color: #102442;
+  --el-table-tr-bg-color: #102442;
+  --el-table-header-bg-color: #0c1c35;
+  --el-table-row-hover-bg-color: #193865;
+  --el-table-border-color: #20395f;
+  --el-table-text-color: #edf5ff;
+  --el-table-header-text-color: #a4b8d8;
+}
+
+/* ── 午夜蓝：表格强制跟随深色 ────────────────────────────────────
+   sheet 等后加模块的表头 / 行底色会回落到 Element 的默认白，
+   而 .el-table 变量在多层规则里被反复声明，光靠变量压不稳，
+   这里用元素规则直接兜底。只挂 midnight：light / dark / glass 不受影响。 */
+:root[data-theme='midnight'] {
+  .el-table {
+    background-color: var(--oa-surface);
+    color: var(--oa-text);
+    --el-table-bg-color: var(--oa-surface);
+    --el-table-tr-bg-color: var(--oa-surface);
+    --el-table-header-bg-color: var(--oa-surface-muted);
+    --el-table-row-hover-bg-color: var(--oa-hover);
+    --el-table-border-color: var(--oa-border);
+    --el-table-text-color: var(--oa-text);
+    --el-table-header-text-color: var(--oa-muted);
+  }
+  .el-table th.el-table__cell {
+    background-color: var(--oa-surface-muted) !important;
+    color: var(--oa-muted) !important;
+  }
+  .el-table td.el-table__cell {
+    background-color: var(--oa-surface) !important;
+    color: var(--oa-text) !important;
+  }
+  .el-table__body tr:hover > td.el-table__cell {
+    background-color: var(--oa-hover) !important;
+  }
+  /* 行级着色（分组 / 逾期 / 预警 / 完成）保留自己的底色，别被 td 兜底吞掉 */
+  .el-table tr.row-group > td.el-table__cell { background-color: var(--el-fill-color-light) !important; }
+  .el-table tr.row-danger > td.el-table__cell { background-color: var(--el-color-danger-light-9) !important; }
+  .el-table tr.row-warning > td.el-table__cell { background-color: var(--el-color-warning-light-9) !important; }
+  .el-table tr.row-success > td.el-table__cell { background-color: var(--el-color-success-light-9) !important; }
+  .el-table__empty-block { background-color: var(--oa-surface); }
+  .el-table__empty-text { color: var(--oa-muted) !important; }
+}
+
+:root[data-theme='glass'] {
+  /* 玻璃主题：半透明暗玻璃盘面，暖橙微光 + 暖白点阵 + 暖橙点缀 */
+  --dial-bg: radial-gradient(circle at 50% 64%, rgba(255, 168, 110, .26) 0%, rgba(74, 48, 44, .58) 38%, rgba(30, 30, 37, .78) 100%);
+  --dial-border: rgba(255, 255, 255, .26);
+  --dial-shadow: 0 22px 46px -26px rgba(9, 10, 18, .52), inset 0 1px 0 rgba(255, 255, 255, .2);
+  --dial-on: #f7f3ef;
+  --dial-off: rgba(255, 255, 255, .16);
+  --dial-dim: #c4c5cc;
+  /* accent 固定 glass 的暖橙，不跟随 --oa-primary：后者会被设置页写入的主题色覆盖 */
+  --dial-accent: #ff9a60;
+  --dial-tick: rgba(255, 255, 255, .34);
+  --dial-tick-major: rgba(255, 255, 255, .74);
+  --dial-label: #c4c5cc;
+  --dial-divider: rgba(255, 255, 255, .26);
+  --dial-beam-alpha: 50%;
+  --dial-glow-alpha: 44%;
+
+  --oa-primary: #ff9a60;
+  --oa-success: #9ccd89;
+  --oa-warning: #e9bd78;
+  --oa-danger: #ee8e99;
+  --oa-bg: #211f29;
+  --oa-sidebar-bg: rgba(24, 27, 34, .5);
+  --oa-sidebar-text: #ded8d8;
+  --oa-text: #f7f3ef;
+  --oa-muted: #c4c5cc;
+  --oa-border: rgba(255, 255, 255, .22);
+  --oa-surface: rgba(39, 42, 51, .48);
+  --oa-surface-muted: rgba(30, 34, 43, .5);
+  --oa-hover: rgba(255, 255, 255, .13);
+  --oa-primary-soft: rgba(255, 154, 96, .18);
+  --oa-shadow: rgba(9, 10, 18, .36);
+  --oa-dialog-bg: rgba(35, 38, 46, .96);
+  --oa-backdrop: blur(26px) saturate(155%);
+  --oa-logo-bg: rgba(30, 33, 40, .34);
+  --oa-logo-shadow: inset 0 -1px 0 rgba(255, 255, 255, .18);
+  --oa-app-background:
+    linear-gradient(118deg, rgba(23, 27, 39, .92) 0%, rgba(58, 39, 48, .56) 38%, rgba(101, 70, 48, .46) 73%, rgba(26, 35, 36, .8) 100%),
+    linear-gradient(162deg, #303b4c 0%, #633e48 33%, #9c643f 68%, #273f3b 100%);
+  --el-color-primary: #ff9a60;
+  --el-bg-color: rgba(34, 37, 46, .88);
+  --el-bg-color-overlay: #30323b;
+  --el-fill-color-blank: rgba(27, 30, 38, .72);
+  --el-fill-color: rgba(255, 255, 255, .1);
+  --el-fill-color-light: rgba(255, 255, 255, .1);
+  --el-fill-color-lighter: rgba(255, 255, 255, .07);
+  --el-border-color: rgba(255, 255, 255, .25);
+  --el-border-color-light: rgba(255, 255, 255, .17);
+  --el-text-color-primary: #f7f3ef;
+  --el-text-color-regular: #e2dfe0;
+  --el-text-color-secondary: #c4c5cc;
+  --el-mask-color: rgba(10, 12, 18, .62);
+  --el-menu-hover-bg-color: var(--oa-hover);
+  --el-menu-hover-text-color: var(--oa-primary);
+}
+
+/* Glass has its own dark, translucent workspace; the light theme is untouched. */
+:root[data-theme='glass'] {
+  color-scheme: dark;
+
+  body { background: #252632; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .24); }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .36); }
+
+  .layout-container {
+    background: var(--oa-app-background) !important;
+    background-attachment: fixed !important;
+  }
+  .layout-container .main-content { background: transparent !important; }
+  .layout-container .sidebar {
+    background: var(--oa-sidebar-bg) !important;
+    border-right-color: rgba(255, 255, 255, .25) !important;
+    box-shadow: inset -1px 0 rgba(255, 255, 255, .08), 12px 0 30px rgba(9, 10, 18, .12) !important;
+    backdrop-filter: blur(32px) saturate(150%);
+    -webkit-backdrop-filter: blur(32px) saturate(150%);
+  }
+  .layout-container .logo-box {
+    background: var(--oa-logo-bg) !important;
+    color: #fff4e9;
+  }
+  .layout-container .logo-box > .el-icon { color: #ffb783; }
+  .layout-container .el-menu { background: transparent !important; }
+  .layout-container .el-menu-item,
+  .layout-container .el-sub-menu__title { color: var(--oa-sidebar-text) !important; }
+  .layout-container .el-menu-item:hover,
+  .layout-container .el-sub-menu__title:hover {
+    background: rgba(255, 255, 255, .13) !important;
+    color: #fff !important;
+  }
+  .layout-container .el-menu-item.is-active {
+    background: linear-gradient(100deg, rgba(255, 158, 105, .3), rgba(255, 255, 255, .09)) !important;
+    color: #ffe1c8 !important;
+    box-shadow: inset 3px 0 #ffad77, inset 0 1px rgba(255, 255, 255, .2);
+  }
+  .layout-container .header,
+  .layout-container .tags-bar {
+    background: rgba(30, 32, 40, .42) !important;
+    border-color: rgba(255, 255, 255, .2) !important;
+  }
+  .layout-container .tag-item { background: rgba(255, 255, 255, .08); border-color: var(--oa-border); color: var(--oa-text); }
+  .layout-container .tag-item.active { background: var(--oa-primary-soft); color: #ffd2b2; }
+  .layout-container .toggle-btn:hover,
+  .layout-container .user-info:hover { background: var(--oa-hover); }
+
+  .layout-container .card-box,
+  .layout-container .search-bar,
+  .layout-container .surface,
+  .layout-container .metric-card,
+  .layout-container .metric-item,
+  .layout-container .stat-card,
+  .layout-container .panel,
+  .layout-container .hero,
+  .layout-container .welcome-panel,
+  .layout-container .chart-panel,
+  .layout-container .list-panel,
+  .layout-container .el-card,
+  .layout-container .process-hero,
+  .layout-container .process-filter-panel,
+  .layout-container .process-list-panel,
+  .layout-container .cloud-sidebar,
+  .layout-container .files-surface,
+  .layout-container .filter-bar,
+  .layout-container .meeting-room-page .card-box,
+  .layout-container .ai-page,
+  .layout-container .assistant-panel {
+    background: var(--oa-surface) !important;
+    border: 1px solid var(--oa-border) !important;
+    color: var(--oa-text) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 14px 36px rgba(8, 9, 18, .19) !important;
+    backdrop-filter: var(--oa-backdrop);
+    -webkit-backdrop-filter: var(--oa-backdrop);
+  }
+  .layout-container .welcome-panel::after { display: none; }
+  .layout-container .dashboard-workbench .welcome-art { opacity: .55; }
+  .layout-container .dashboard-workbench .orb,
+  .layout-container .dashboard-workbench .orbit { display: none; }
+  .layout-container .dashboard-workbench .art-center,
+  .layout-container .dashboard-workbench .art-card {
+    background: rgba(255, 255, 255, .13);
+    color: #ffd0ae;
+    border-color: rgba(255, 255, 255, .28);
+    backdrop-filter: blur(16px);
+  }
+  .layout-container .dashboard-workbench .welcome-desc,
+  .layout-container .dashboard-workbench .metric-content span,
+  .layout-container .platform-dashboard .dashboard-header p,
+  .layout-container .platform-dashboard .panel-header p,
+  .layout-container .platform-dashboard .metric-copy small,
+  .layout-container .platform-dashboard .metric-copy > span,
+  .layout-container .platform-dashboard .subtle,
+  .layout-container .platform-dashboard .updated-time,
+  .layout-container .platform-dashboard .trend-summary { color: var(--oa-muted) !important; }
+  .layout-container .dashboard-workbench .eyebrow,
+  .layout-container .dashboard-workbench .section-kicker,
+  .layout-container .dashboard-workbench .text-action,
+  .layout-container .platform-dashboard .trend-summary b { color: #ffc69e !important; }
+  .layout-container .dashboard-workbench .list-row,
+  .layout-container .platform-dashboard .audit-list button { border-color: var(--oa-border) !important; }
+  .layout-container .dashboard-workbench .row-mark,
+  .layout-container .platform-dashboard .event-mark,
+  .layout-container .platform-dashboard .shortcut-grid span { background: rgba(255, 255, 255, .13) !important; color: #ffd0ae !important; }
+  .layout-container .platform-dashboard .shortcut-grid button,
+  .layout-container .dashboard-workbench .quick-icon {
+    background: rgba(255, 255, 255, .09) !important;
+    border: 1px solid rgba(255, 255, 255, .19) !important;
+    color: #ffd0ae !important;
+  }
+  .layout-container .platform-dashboard .shortcut-grid button:hover,
+  .layout-container .dashboard-workbench .quick-item:hover .quick-icon { background: rgba(255, 154, 96, .2) !important; }
+  .layout-container .platform-dashboard .live-badge { background: rgba(156, 205, 137, .17); color: #c8e8b8; }
+  .layout-container .platform-dashboard .live-badge i { background: #b8df9e; }
+  .layout-container .dashboard-workbench .row-main b,
+  .layout-container .platform-dashboard .event-main b,
+  .layout-container .platform-dashboard .account-legend b,
+  .layout-container .platform-dashboard .shortcut-grid b { color: var(--oa-text) !important; }
+  .layout-container .dashboard-workbench .row-main small,
+  .layout-container .platform-dashboard .event-main small,
+  .layout-container .platform-dashboard .account-legend div,
+  .layout-container .platform-dashboard .audit-list time,
+  .layout-container .platform-dashboard .shortcut-grid small { color: var(--oa-muted) !important; }
+
+  .layout-container .el-table {
+    --el-table-bg-color: transparent;
+    --el-table-tr-bg-color: transparent;
+    --el-table-header-bg-color: rgba(255, 255, 255, .09);
+    --el-table-row-hover-bg-color: rgba(255, 255, 255, .13);
+    --el-table-border-color: rgba(255, 255, 255, .16);
+    --el-table-text-color: var(--oa-text);
+    background: transparent !important;
+  }
+  .layout-container .el-table::before,
+  .layout-container .el-table__inner-wrapper::before { background: var(--oa-border); }
+  .layout-container .el-table th.el-table__cell { background: rgba(255, 255, 255, .09) !important; color: #e5dbd9 !important; }
+  .layout-container .el-table td.el-table__cell { background: transparent !important; color: var(--oa-text) !important; }
+  .layout-container .el-table__body tr:hover > td.el-table__cell { background: var(--oa-hover) !important; }
+  .layout-container .el-pagination,
+  .layout-container .el-pagination button { background: transparent; color: var(--oa-text); }
+  .layout-container .el-tree { background: transparent !important; color: var(--oa-text); }
+  .layout-container .el-tree-node__content:hover,
+  .layout-container .el-tree-node.is-current > .el-tree-node__content { background: var(--oa-hover) !important; }
+  .layout-container .el-radio-button__inner { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; color: var(--oa-text) !important; }
+  .layout-container .el-radio-button__original-radio:checked + .el-radio-button__inner { background: rgba(255, 154, 96, .34) !important; border-color: #ffb783 !important; color: #fff !important; box-shadow: -1px 0 0 #ffb783 !important; }
+
+  .layout-container .process-page,
+  .layout-container .cloud-workspace,
+  .layout-container .meeting-room-page { background: transparent !important; color: var(--oa-text) !important; }
+  .layout-container .process-type-icon,
+  .layout-container .process-tabs .tab-badge,
+  .layout-container .type-card .type-icon,
+  .layout-container .cloud-workspace .storage-counts div,
+  .layout-container .resource-tile,
+  .layout-container .preview-area,
+  .layout-container .conversation-panel,
+  .layout-container .prompt-grid button,
+  .layout-container .ai-page .message-text,
+  .layout-container .composer-box {
+    background: var(--oa-surface-muted) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container .process-hero-copy h1,
+  .layout-container .process-page .stat-card .num,
+  .layout-container .process-page .panel-caption h2,
+  .layout-container .process-page .list-panel-heading h2,
+  .layout-container .process-name-cell,
+  .layout-container .cloud-brand,
+  .layout-container .cloud-workspace .name-cell,
+  .layout-container .tile-name,
+  .layout-container .meeting-room-page .page-header h2,
+  .layout-container .conversation-head h2,
+  .layout-container .conversation-item b,
+  .layout-container .message-meta b { color: var(--oa-text) !important; }
+  .layout-container .process-hero-hint,
+  .layout-container .process-page .stat-card .title,
+  .layout-container .process-page .panel-caption p,
+  .layout-container .process-page .list-panel-heading p,
+  .layout-container .cloud-workspace .storage-meta,
+  .layout-container .cloud-workspace .storage-counts span,
+  .layout-container .cloud-workspace .pagination,
+  .layout-container .meeting-room-page .page-header p,
+  .layout-container .meeting-room-page .result-count,
+  .layout-container .conversation-item small,
+  .layout-container .message-meta small { color: var(--oa-muted) !important; }
+  .layout-container .process-page .type-card,
+  .layout-container .process-page .detail-progress,
+  .layout-container .cloud-workspace .nav-item,
+  .layout-container .conversation-item { color: var(--oa-text) !important; }
+  .layout-container .cloud-workspace .nav-item.active,
+  .layout-container .conversation-item.active { background: var(--oa-primary-soft) !important; border-color: rgba(255, 154, 96, .4) !important; color: #ffd0ae !important; }
+  .layout-container .cloud-workspace .nav-item:hover,
+  .layout-container .resource-tile:hover,
+  .layout-container .conversation-item:hover,
+  .layout-container .prompt-grid button:hover { background: var(--oa-hover) !important; }
+  .layout-container .note-manage .side-left,
+  .layout-container .note-manage .side-right,
+  .layout-container .note-manage .catalog-tree { background: transparent !important; color: var(--oa-text) !important; }
+  .layout-container .note-manage .note-card,
+  .layout-container .note-manage .attach-item { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; }
+  .layout-container .note-manage .nc-title,
+  .layout-container .note-manage .list-title,
+  .layout-container .note-manage .fname { color: var(--oa-text) !important; }
+  .layout-container .note-manage .nc-content,
+  .layout-container .note-manage .nc-time,
+  .layout-container .note-manage .fsize { color: var(--oa-muted) !important; }
+  .layout-container .ai-page .message.user .message-text { background: rgba(255, 154, 96, .22) !important; }
+  .layout-container .ai-page .composer-box .el-textarea__inner { background: transparent !important; box-shadow: none !important; }
+
+  .mail-inbox .menu-item,
+  .mail-sent .menu-item,
+  .mail-inbox .acc-name,
+  .mail-sent .acc-name,
+  .mail-inbox .sender-name,
+  .mail-inbox .subject,
+  .mail-sent .subject,
+  .mail-sent .meta-name,
+  .mail-inbox .unread,
+  .mail-inbox .detail-subject-line .subject-text { color: var(--oa-text) !important; }
+  .mail-inbox .section-title,
+  .mail-sent .section-title,
+  .mail-inbox .acc-email,
+  .mail-sent .acc-email,
+  .mail-inbox .preview,
+  .mail-sent .preview,
+  .mail-inbox .sender-email,
+  .mail-inbox .detail-meta-layout .mail-time { color: var(--oa-muted) !important; }
+  .mail-inbox .detail-page { background: transparent !important; }
+  .mail-inbox .detail-toolbar,
+  .mail-inbox .detail-subject-line,
+  .mail-inbox .detail-meta-layout,
+  .mail-inbox .mail-attach,
+  .mail-inbox .quick-reply-bar,
+  .mail-sent .mail-meta,
+  .mail-sent .mail-attach { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+  .mail-inbox .menu-item.active,
+  .mail-sent .menu-item.active { background: var(--oa-primary-soft) !important; color: #ffd0ae !important; }
+  .mail-inbox .menu-item:hover,
+  .mail-sent .menu-item:hover { background: var(--oa-hover) !important; }
+  /* Received HTML mail may contain hard-coded dark text. Keep its reading sheet opaque. */
+  .mail-inbox .mail-content,
+  .mail-sent .mail-content { background: #faf8f5 !important; color: #292a31 !important; }
+  .layout-container .document-sheet { background: #faf8f5 !important; color: #292a31 !important; }
+  .layout-container .document-sheet h4 { color: #292a31 !important; }
+
+  .el-dialog, .el-drawer, .el-message-box,
+  .el-popper, .el-select-dropdown, .el-picker-panel, .el-dropdown-menu {
+    background: var(--oa-dialog-bg) !important;
+    border: 1px solid rgba(255, 255, 255, .3) !important;
+    color: var(--oa-text) !important;
+    backdrop-filter: blur(30px) saturate(145%);
+    -webkit-backdrop-filter: blur(30px) saturate(145%);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .22), 0 28px 70px rgba(8, 9, 18, .5) !important;
+  }
+  .el-dialog__header, .el-dialog__body, .el-dialog__footer,
+  .el-message-box__content { background: transparent !important; }
+  .el-dialog__title, .el-message-box__title,
+  .el-dialog__body, .el-message-box__message,
+  .el-form-item__label, .el-descriptions__content,
+  .el-descriptions__label { color: var(--oa-text) !important; }
+  .el-input__wrapper, .el-select__wrapper, .el-textarea__inner,
+  .el-input-number, .el-date-editor { background: rgba(17, 20, 27, .72) !important; color: var(--oa-text) !important; }
+  .el-input__inner::placeholder, .el-textarea__inner::placeholder { color: #b7b5bc !important; opacity: 1; }
+  .el-tag { background: rgba(255, 255, 255, .12); border-color: var(--oa-border); color: var(--oa-text); }
+  .el-tag--success { color: #c8e8b8; }
+  .el-tag--warning { color: #f7d8a4; }
+  .el-tag--danger { color: #ffc0c4; }
+  .el-button--primary { --el-button-bg-color: #cf7042; --el-button-border-color: #e78956; --el-button-hover-bg-color: #eb8b58; --el-button-hover-border-color: #ffae77; --el-button-text-color: #fff; }
+  .el-button.is-link.el-button--primary { color: #ffc69e; }
+  .el-overlay { background: var(--el-mask-color) !important; }
+}
+
+:root[data-density='compact'] {
+  --oa-header-height: 56px;
+  --oa-control-height: 34px;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  background: var(--oa-bg);
+  color: var(--oa-text);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d6deea; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #b8c5d8; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 通用容器 */
+.page-container {
+  /* 左右内距交给 .main-content，页面内容才能和首页对齐到同一条脊线 */
+  padding: 0;
+}
+.card-box {
+  background: var(--oa-surface);
+  border: 1px solid var(--oa-border);
+  border-radius: 10px;
+  box-shadow: 0 5px 18px rgba(33, 56, 93, .035);
+  padding: 20px;
+}
+.flex { display: flex; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.flex-center { display: flex; justify-content: center; align-items: center; }
+.mb-10 { margin-bottom: 10px; }
+.mb-16 { margin-bottom: 16px; }
+.mr-10 { margin-right: 10px; }
+
+/* 顶部搜索栏 */
+.search-bar {
+  background: var(--oa-surface);
+  padding: 18px 20px;
+  border: 1px solid var(--oa-border);
+  border-radius: 10px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 18px rgba(33, 56, 93, .035);
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--oa-primary);
+  --el-button-border-color: var(--oa-primary);
+  --el-button-hover-bg-color: #4b91f4;
+  --el-button-hover-border-color: #4b91f4;
+}
+.el-input__wrapper, .el-textarea__inner, .el-select__wrapper {
+  box-shadow: 0 0 0 1px #e1e8f2 inset !important;
+  border-radius: 7px !important;
+}
+.el-input__wrapper.is-focus, .el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--oa-primary) inset !important;
+}
+.el-table {
+  --el-table-header-bg-color: #f8faff;
+  --el-table-border-color: #edf1f7;
+  --el-table-row-hover-bg-color: #f6f9ff;
+  color: #52627d;
+}
+.el-table th.el-table__cell {
+  color: #71809a;
+  font-weight: 600;
+}
+
+:root[data-theme='dark'],
+:root[data-theme='midnight'],
+:root[data-theme='glass'] {
+  .layout-container .header,
+  .layout-container .tags-bar,
+  .layout-container .surface,
+  .layout-container .metric-card,
+  .layout-container .stat-card,
+  .layout-container .search-bar,
+  .layout-container .card-box,
+  .layout-container .panel,
+  .layout-container .hero,
+  .layout-container .el-card {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text);
+  }
+  .layout-container h1,
+  .layout-container h2,
+  .layout-container h3,
+  .layout-container h4 { color: var(--oa-text); }
+  .layout-container .el-input__wrapper,
+  .layout-container .el-textarea__inner,
+  .layout-container .el-select__wrapper,
+  .layout-container .el-input-number { background: var(--oa-surface-muted); }
+  .layout-container .el-table { --el-table-bg-color: var(--oa-surface); --el-table-tr-bg-color: var(--oa-surface); --el-table-header-bg-color: var(--oa-surface-muted); }
+  /* 邮件、通知、任务的列表文字：组件里写死的是浅色主题的深灰（#303133 / #1d1e1f），深底上糊成一片 */
+  .layout-container .mail-inbox .sender-name,
+  .layout-container .mail-inbox .subject,
+  .layout-container .mail-inbox .subject-cell.unread .subject,
+  .layout-container .mail-inbox .name-text,
+  .layout-container .mail-sent .sender-name,
+  .layout-container .mail-sent .subject,
+  .layout-container .mail-sent .subject-cell.unread .subject,
+  .layout-container .mail-sent .name-text,
+  .layout-container .el-table .unread,
+  .layout-container .card-header .task-title { color: var(--oa-text) !important; }
+  .layout-container .mail-inbox .preview,
+  .layout-container .mail-sent .preview,
+  .layout-container .mail-inbox .sender-email,
+  .layout-container .mail-sent .meta-email { color: var(--oa-muted) !important; }
+  /* 分页：开了 background 后页码底走 --el-pagination-button-bg-color、当前页走主题色，
+     显式声明一遍，免得主题变量缺失时又退回成白底浅字 */
+  .layout-container .el-pagination { background: transparent !important; }
+  .layout-container .el-pagination.is-background .el-pager li,
+  .layout-container .el-pagination.is-background .btn-prev,
+  .layout-container .el-pagination.is-background .btn-next,
+  .layout-container .el-pagination.is-background .el-pagination__editor .el-input__wrapper {
+    background: var(--oa-surface-muted) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container .el-pagination.is-background .el-pager li.is-active {
+    background: var(--oa-primary) !important;
+    color: #fff !important;
+  }
+  .layout-container .el-pagination.is-background .el-pager li:hover,
+  .layout-container .el-pagination.is-background .btn-prev:not(:disabled):hover,
+  .layout-container .el-pagination.is-background .btn-next:not(:disabled):hover { color: var(--oa-primary) !important; }
+  .layout-container .el-pagination.is-background .el-pager li:disabled,
+  .layout-container .el-pagination.is-background .btn-prev:disabled,
+  .layout-container .el-pagination.is-background .btn-next:disabled {
+    background: var(--oa-surface-muted) !important;
+    color: var(--oa-muted) !important;
+    opacity: .45;
+  }
+  .layout-container .el-pagination__total,
+  .layout-container .el-pagination__jump { color: var(--oa-text) !important; }
+  .layout-container .card-box,
+  .layout-container .search-bar,
+  .layout-container .surface,
+  .layout-container .metric-card,
+  .layout-container .stat-card,
+  .layout-container .panel,
+  .layout-container .hero,
+  .layout-container .welcome-hero,
+  .layout-container .hero-clock,
+  .layout-container .chart-panel,
+  .layout-container .list-panel,
+  .layout-container .metric-item,
+  .layout-container .structure-panel,
+  .layout-container .settings-workspace,
+  .layout-container .ai-page,
+  .layout-container .assistant-panel,
+  .layout-container .composer-box,
+  .layout-container .prompt-grid button,
+  .layout-container .cloud-sidebar,
+  .layout-container .files-surface,
+  .layout-container .office-page,
+  .layout-container .preview-area,
+  .layout-container .resource-tile,
+  .layout-container .table-panel,
+  .layout-container .filter-panel,
+  .layout-container .toolbar,
+  .layout-container .el-card,
+  .layout-container .el-dialog,
+  .layout-container .el-drawer {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container .cloud-workspace,
+  .layout-container .assistant-sidebar,
+  .layout-container .section-nav,
+  .layout-container .side-left,
+  .layout-container .side-right {
+    background: var(--oa-surface-muted) !important;
+    border-color: var(--oa-border) !important;
+  }
+  .layout-container .metric-content strong,
+  .layout-container .metric-content span,
+  .layout-container .row-main b,
+  .layout-container .name-cell,
+  .layout-container .file-toolbar h2,
+  .layout-container .overview-head h2,
+  .layout-container .panel-title,
+  .layout-container .metric-item strong,
+  .layout-container .assistant-head h1,
+  .layout-container .empty-state h2,
+  .layout-container .prompt-grid button,
+  .layout-container .composer-box .el-textarea__inner {
+    color: var(--oa-text) !important;
+  }
+  .layout-container .metric-content small,
+  .layout-container .row-main small,
+  .layout-container .tile-meta,
+  .layout-container .overview-head p,
+  .layout-container .panel-title small,
+  .layout-container .metric-label,
+  .layout-container .assistant-head p,
+  .layout-container .empty-state > p,
+  .layout-container .privacy-hint {
+    color: var(--oa-muted) !important;
+  }
+}
+
+:root[data-theme='glass'] {
+  .layout-container .sidebar,
+  .layout-container .header,
+  .layout-container .tags-bar,
+  .layout-container .card-box,
+  .layout-container .search-bar,
+  .layout-container .surface,
+  .layout-container .metric-card,
+  .layout-container .stat-card,
+  .layout-container .panel,
+  .layout-container .hero,
+  .layout-container .welcome-hero,
+  .layout-container .chart-panel,
+  .layout-container .list-panel,
+  .layout-container .el-card {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 14px 34px rgba(9, 10, 18, .18) !important;
+    backdrop-filter: var(--oa-backdrop);
+    -webkit-backdrop-filter: var(--oa-backdrop);
+  }
+}
+
+/* Scoped to non-default themes; the original light interface stays unchanged. */
+:root:is([data-theme='dark'], [data-theme='glass'], [data-theme='midnight']) {
+  .el-overlay { background: var(--el-mask-color) !important; }
+  .el-dialog, .el-drawer, .el-message-box,
+  .el-popper, .el-select-dropdown, .el-picker-panel, .el-dropdown-menu {
+    background: var(--oa-dialog-bg) !important;
+    color: var(--oa-text) !important;
+    border: 1px solid var(--oa-border) !important;
+    box-shadow: 0 22px 58px var(--oa-shadow) !important;
+  }
+  .el-dialog, .el-message-box { border-radius: 8px; }
+  .el-dialog__header, .el-dialog__footer { background: var(--oa-dialog-bg); }
+  .el-dialog__body { background: var(--oa-dialog-bg); }
+  .el-dialog__title, .el-dialog__headerbtn .el-dialog__close,
+  .el-message-box__title, .el-form-item__label, .el-form-item__content,
+  .el-descriptions__label, .el-descriptions__content {
+    color: var(--oa-text) !important;
+  }
+  .el-dialog__body, .el-message-box__content { color: var(--oa-text); }
+  .el-input__wrapper, .el-select__wrapper, .el-textarea__inner,
+  .el-input-number, .el-date-editor, .el-cascader .el-input__wrapper {
+    background: var(--el-fill-color-blank) !important;
+    box-shadow: 0 0 0 1px var(--el-border-color) inset !important;
+    color: var(--oa-text) !important;
+  }
+  .el-input__inner, .el-select__selected-item, .el-textarea__inner,
+  .el-input-number__decrease, .el-input-number__increase { color: var(--oa-text) !important; }
+  .el-input__count, .el-input__count-inner { background: var(--el-fill-color-blank) !important; color: var(--oa-muted) !important; }
+  .el-input__inner::placeholder, .el-textarea__inner::placeholder { color: var(--oa-muted) !important; opacity: .85; }
+  .el-button:not(.el-button--primary):not(.is-link) {
+    --el-button-bg-color: var(--el-bg-color-overlay);
+    --el-button-border-color: var(--oa-border);
+    --el-button-text-color: var(--oa-text);
+    --el-button-hover-bg-color: var(--oa-hover);
+    --el-button-hover-text-color: var(--oa-primary);
+  }
+  .el-button--primary {
+    --el-button-bg-color: var(--oa-primary);
+    --el-button-border-color: var(--oa-primary);
+    --el-button-hover-bg-color: color-mix(in srgb, var(--oa-primary) 84%, white);
+    --el-button-hover-border-color: color-mix(in srgb, var(--oa-primary) 84%, white);
+    --el-button-text-color: #fff;
+  }
+  .el-table {
+    --el-table-bg-color: var(--oa-surface);
+    --el-table-tr-bg-color: var(--oa-surface);
+    --el-table-header-bg-color: var(--oa-surface-muted);
+    --el-table-row-hover-bg-color: var(--oa-hover);
+    --el-table-border-color: var(--oa-border);
+    --el-table-text-color: var(--oa-text);
+    --el-table-header-text-color: var(--oa-muted);
+    color: var(--oa-text);
+  }
+  .el-table th.el-table__cell { color: var(--oa-muted); }
+  .el-table td.el-table__cell { color: var(--oa-text); }
+  .el-breadcrumb__inner, .el-breadcrumb__separator,
+  .el-tabs__item, .el-radio__label, .el-checkbox__label,
+  .el-form-item__error { color: var(--oa-muted); }
+  .el-breadcrumb__item:last-child .el-breadcrumb__inner,
+  .el-tabs__item.is-active, .el-radio.is-checked .el-radio__label,
+  .el-checkbox.is-checked .el-checkbox__label { color: var(--oa-primary); }
+  .layout-container .toggle-btn, .layout-container .user-info,
+  .layout-container .notif-badge { color: var(--oa-text) !important; }
+  .el-tag, .el-pagination, .el-pagination button,
+  .el-dropdown-menu__item, .el-select-dropdown__item { color: var(--oa-text); }
+  .el-dropdown-menu__item:hover, .el-select-dropdown__item.hover,
+  .el-select-dropdown__item:hover { background: var(--oa-hover); color: var(--oa-primary); }
+}
+
+:root[data-theme='glass'] {
+  .layout-container .el-menu-item.is-active,
+  .layout-container .el-tag--primary { background: rgba(255, 154, 96, .2) !important; color: #ffd1ae !important; }
+  .layout-container .welcome-panel { background: rgba(52, 43, 46, .5) !important; border-color: var(--oa-border) !important; }
+  .layout-container .welcome-copy h1, .layout-container .section-heading h2,
+  .layout-container .quick-item, .layout-container .welcome-meta { color: var(--oa-text) !important; }
+  .layout-container .quick-icon, .layout-container .metric-icon { background: rgba(255, 154, 96, .2) !important; color: #ffc59e !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
+  .layout-container .metric-icon.mint, .layout-container .quick-item:nth-child(2n) .quick-icon { background: rgba(156, 205, 137, .18) !important; color: #c8e8b8 !important; }
+  .layout-container .metric-icon.amber { background: rgba(233, 189, 120, .2) !important; color: #f7d8a4 !important; }
+  .layout-container .metric-icon.rose { background: rgba(238, 142, 153, .19) !important; color: #ffc0c4 !important; }
+  .el-dialog, .el-message-box { box-shadow: 0 28px 70px rgba(9, 10, 18, .45) !important; backdrop-filter: blur(30px) saturate(145%); -webkit-backdrop-filter: blur(30px) saturate(145%); }
+  .el-dialog .el-input__wrapper, .el-dialog .el-select__wrapper,
+  .el-dialog .el-textarea__inner, .el-dialog .el-input-number { background: rgba(18, 21, 28, .78) !important; }
+}
+
+:root[data-theme='midnight'] {
+  .layout-container .header, .layout-container .tags-bar { background: #0a1a33 !important; }
+  .layout-container .sidebar { box-shadow: inset -1px 0 #365888; }
+  .layout-container .welcome-panel { background: linear-gradient(110deg, #122c56, #0d2040 66%, #102e53) !important; border-color: #365888 !important; }
+  .layout-container .welcome-copy h1, .layout-container .section-heading h2,
+  .layout-container .quick-item, .layout-container .welcome-meta { color: #edf5ff !important; }
+  .layout-container .welcome-desc { color: #b6c8e5 !important; }
+  .layout-container .eyebrow, .layout-container .section-kicker { color: #75a9ff !important; }
+  .layout-container .quick-icon, .layout-container .metric-icon { background: #1b3e72 !important; color: #83b1ff !important; }
+  .layout-container .metric-icon.mint, .layout-container .quick-item:nth-child(2n) .quick-icon { background: #153d4b !important; color: #5ad0c3 !important; }
+  .layout-container .metric-icon.amber { background: #493b30 !important; color: #f0bf79 !important; }
+  .layout-container .metric-icon.rose { background: #473149 !important; color: #f08fae !important; }
+  .layout-container .metric-card, .layout-container .surface,
+  .layout-container .card-box, .layout-container .el-card { box-shadow: inset 0 1px 0 rgba(115, 158, 231, .13), 0 9px 24px rgba(0, 6, 25, .22) !important; }
+
+  .layout-container .attendance-workbench { color: var(--oa-text); }
+  /* 去卡片：hero 与首页 welcome 一致，不给底色，只用一条底线分块 */
+  .layout-container .attendance-hero {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--oa-border) !important;
+  }
+  .layout-container .attendance-hero .hero-copy h1,
+  .layout-container .attendance-hero .hero-clock strong,
+  .layout-container .records-toolbar h2,
+  .layout-container .schedule-strip b,
+  .layout-container .service-link b,
+  .layout-container .settings-title > span { color: var(--oa-text) !important; }
+  .layout-container .attendance-hero .hero-copy p:not(.eyebrow),
+  .layout-container .attendance-hero .hero-meta,
+  .layout-container .hero-clock span,
+  .layout-container .schedule-strip span,
+  .layout-container .service-link small,
+  .layout-container .network-note,
+  .layout-container .network-note span,
+  .layout-container .records-toolbar > div > span { color: var(--oa-muted) !important; }
+  /* 去卡片：信息条只保留上下分隔线 */
+  .layout-container .hero-clock,
+  .layout-container .schedule-strip {
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--oa-border) !important;
+    border-bottom: 1px solid var(--oa-border) !important;
+  }
+  .layout-container .schedule-strip .el-icon { color: #83b1ff; }
+  .layout-container .schedule-strip div:nth-child(2) .el-icon { color: #f0bf79; }
+  .layout-container .schedule-strip div:nth-child(3) .el-icon { color: #5ad0c3; }
+  .layout-container .punch-button { opacity: 1; }
+  .layout-container .punch-button.on-duty { background: #123b42; border-color: #327b76; color: #90e6d5; }
+  .layout-container .punch-button.off-duty { background: #173663; border-color: #446da8; color: #b6d3ff; }
+  .layout-container .punch-button.done { background: #1c304b; border-color: #3c5578; color: #c3d3e8; }
+  .layout-container .punch-button .punch-button-icon { background: rgba(255, 255, 255, .1); color: inherit; }
+  .layout-container .punch-button b,
+  .layout-container .punch-button small { color: inherit !important; }
+  .layout-container .punch-button:disabled { opacity: .86; }
+  .layout-container .status-dot { color: var(--oa-muted); }
+  .layout-container .status-dot.active { color: #77dcc6; }
+  .layout-container .service-link { border-color: var(--oa-border); color: var(--oa-text); }
+  .layout-container .service-link > .el-icon { color: var(--oa-muted); }
+  .layout-container .service-icon.blue { background: #1b3e72; color: #83b1ff; }
+  .layout-container .service-icon.mint { background: #153d4b; color: #5ad0c3; }
+  .layout-container .attendance-tip { background: transparent; border-top: 1px solid var(--oa-border); color: #f0c58a; }
+  .layout-container .settings-fields label,
+  .layout-container .settings-title small { color: var(--oa-muted); }
+  .layout-container .type-label.on { color: #77dcc6; }
+  .layout-container .type-label.off { color: #83b1ff; }
+  /* 考勤打卡页里仍写死浅色的局部：人脸入口、打卡地点备注（均为无外壳的分割线块） */
+  .layout-container .attendance-workbench .face-entry {
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--oa-border) !important;
+  }
+  .layout-container .attendance-workbench .face-entry.alert { border-top-color: #7a5a34 !important; }
+  .layout-container .attendance-workbench .face-entry-title { color: var(--oa-text) !important; }
+  .layout-container .attendance-workbench .face-entry-title .el-icon { color: #83b1ff !important; }
+  .layout-container .attendance-workbench .face-entry.alert .face-entry-title .el-icon { color: #f0bf79 !important; }
+  .layout-container .attendance-workbench .face-entry-desc { color: var(--oa-muted) !important; }
+  .layout-container .attendance-workbench .location-note {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px dashed var(--oa-border) !important;
+    color: var(--oa-muted) !important;
+  }
+  .layout-container .notice-detail .detail-content p,
+  .layout-container .notice-detail .attach-name,
+  .layout-container .unread { color: var(--oa-text) !important; }
+  .layout-container .notice-detail .attach-item { background: var(--oa-surface-muted); border-color: var(--oa-border); }
+
+  .el-tag {
+    --el-tag-bg-color: #1a3d75;
+    --el-tag-border-color: #365f9c;
+    --el-tag-text-color: #c4dbff;
+    background: var(--el-tag-bg-color) !important;
+    border-color: var(--el-tag-border-color) !important;
+    color: var(--el-tag-text-color) !important;
+  }
+  .el-tag--info { --el-tag-bg-color: #263b56; --el-tag-border-color: #526985; --el-tag-text-color: #d2e1f8; }
+  .el-tag--success { --el-tag-bg-color: #153c3c; --el-tag-border-color: #2d7168; --el-tag-text-color: #8de2ca; }
+  .el-tag--warning { --el-tag-bg-color: #49372c; --el-tag-border-color: #8a633e; --el-tag-text-color: #ffd29a; }
+  .el-tag--danger { --el-tag-bg-color: #482e40; --el-tag-border-color: #89516d; --el-tag-text-color: #ffb0cb; }
+  .el-tag--primary { --el-tag-bg-color: #1a3d75; --el-tag-border-color: #365f9c; --el-tag-text-color: #c4dbff; }
+  .el-tag .el-icon { color: inherit !important; }
+  .el-button.is-link.el-button--info { color: #c1d2eb; }
+  .el-button.is-link.el-button--warning { color: #f5bf75; }
+  .el-button.is-link.el-button--danger { color: #f394b1; }
+  .el-button.is-link.el-button--primary { color: #8db8ff; }
+}
+
+:root:is([data-theme='glass'], [data-theme='midnight']) {
+  .layout-container .el-menu-item:hover,
+  .layout-container .el-sub-menu__title:hover { background: var(--oa-hover) !important; }
+  .layout-container .metric-item .metric-icon {
+    background: color-mix(in srgb, var(--metric-color) 16%, var(--oa-surface)) !important;
+    color: var(--metric-color) !important;
+  }
+  .layout-container .el-icon { flex-shrink: 0; }
+}
+
+/* Midnight workspaces: keep these overrides out of the original light UI. */
+:root[data-theme='midnight'] {
+  .layout-container .process-hero,
+  .layout-container .process-filter-panel,
+  .layout-container .process-list-panel,
+  .layout-container .process-page .stat-card,
+  .layout-container .outgoing-document,
+  .layout-container .application-document {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text);
+  }
+  .layout-container .process-hero-copy h1,
+  .layout-container .process-page .stat-card .num,
+  .layout-container .process-page .panel-caption h2,
+  .layout-container .process-page .list-panel-heading h2,
+  .layout-container .process-name-cell,
+  .layout-container .detail-progress .progress-header,
+  .layout-container .outgoing-header h2,
+  .layout-container .outgoing-section h3,
+  .layout-container .attendance-snapshot__heading span,
+  .layout-container .attendance-snapshot__item strong,
+  .layout-container .type-card .type-name { color: var(--oa-text) !important; }
+  .layout-container .process-hero-hint,
+  .layout-container .process-page .stat-card .title,
+  .layout-container .process-page .panel-caption p,
+  .layout-container .process-page .list-panel-heading p,
+  .layout-container .process-page .el-tabs__item,
+  .layout-container .node-cell .approver,
+  .layout-container .outgoing-meta,
+  .layout-container .application-meta small,
+  .layout-container .application-meta strong,
+  .layout-container .attendance-snapshot__heading small,
+  .layout-container .attendance-snapshot__item span,
+  .layout-container .attendance-snapshot__message,
+  .layout-container .patch-evidence-tip,
+  .layout-container .field-unit,
+  .layout-container .progress-unit,
+  .layout-container .official-file-help { color: var(--oa-muted) !important; }
+  .layout-container .process-page .el-tabs__item.is-active,
+  .layout-container .section-caption,
+  .layout-container .official-file-name { color: #8db8ff !important; }
+  .layout-container .process-tabs .el-tabs__nav-wrap::after,
+  .layout-container .outgoing-section h3,
+  .layout-container .enterprise-form .form-subsection { border-color: var(--oa-border) !important; }
+  .layout-container .process-type-icon,
+  .layout-container .process-tabs .tab-badge,
+  .layout-container .process-page .stat-card.started .stat-icon { background: #1a3d75 !important; color: #a9ccff !important; }
+  .layout-container .process-tabs .tab-badge.todo,
+  .layout-container .process-page .stat-card.copy .stat-icon { background: #3b3058 !important; color: #d6baff !important; }
+  .layout-container .process-page .stat-card.todo .stat-icon { background: #49372c !important; color: #ffd29a !important; }
+  .layout-container .process-page .stat-card.done .stat-icon { background: #153c3c !important; color: #8de2ca !important; }
+  .layout-container .process-page .stat-card:hover,
+  .layout-container .type-card:hover,
+  .layout-container .type-card.active { border-color: #527cbb !important; background: #193865 !important; }
+  .layout-container .detail-progress,
+  .layout-container .attendance-snapshot,
+  .layout-container .incoming-official-upload .el-upload-dragger,
+  .layout-container .outgoing-preview,
+  .layout-container .type-card { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; }
+  .layout-container .attendance-snapshot__heading,
+  .layout-container .attendance-snapshot__item,
+  .layout-container .attendance-snapshot__message,
+  .layout-container .outgoing-preview > header { border-color: var(--oa-border) !important; }
+  .layout-container .official-file-icon { color: #8db8ff; }
+  .layout-container .outgoing-actions { background: #0c1c35 !important; border-color: var(--oa-border) !important; }
+  .layout-container .type-card .type-icon { background: #1a3d75 !important; color: #a9ccff !important; }
+  .layout-container .type-card:nth-child(4n + 2) .type-icon { background: #153c3c !important; color: #8de2ca !important; }
+  .layout-container .type-card:nth-child(4n + 3) .type-icon { background: #49372c !important; color: #ffd29a !important; }
+  .layout-container .type-card:nth-child(4n + 4) .type-icon { background: #3b3058 !important; color: #d6baff !important; }
+  .layout-container .type-card .check-icon { color: #a9ccff !important; }
+  /* A formal document remains a white page inside its dark editor. */
+  .layout-container .document-sheet { background: #fff !important; color: #242424 !important; border-color: #d8dee8 !important; }
+  .layout-container .document-sheet h4 { color: #242424 !important; }
+  .layout-container .document-sheet .document-signature { color: #415064 !important; }
+
+  .process-detail .detail-summary,
+  .process-detail .detail-footer { border-color: var(--oa-border) !important; }
+  .process-detail .summary-title,
+  .process-detail .section-title,
+  .process-detail .pre-wrap,
+  .process-detail .review-user { color: var(--oa-text) !important; }
+  .process-detail .summary-node,
+  .process-detail .review-opinion,
+  .process-detail .review-time { color: var(--oa-muted) !important; }
+  .process-detail .review-item,
+  .process-detail .detail-footer,
+  .process-detail .el-descriptions__label { background: var(--oa-surface-muted) !important; }
+  .process-detail .el-descriptions__body,
+  .process-detail .el-descriptions__cell { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+  .process-center-detail .detail-progress,
+  .process-center-detail .timeline-card { background: var(--oa-surface-muted) !important; border: 1px solid var(--oa-border) !important; color: var(--oa-text) !important; }
+  .process-center-detail .progress-header,
+  .process-center-detail .timeline-card strong { color: var(--oa-text) !important; }
+  .process-center-detail .timeline-card p,
+  .process-center-detail .el-step__description,
+  .process-center-detail .el-timeline-item__timestamp { color: var(--oa-muted) !important; }
+  .process-center-detail .el-descriptions__body,
+  .process-center-detail .el-descriptions__cell { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+
+  .mail-inbox .menu-item,
+  .mail-sent .menu-item,
+  .mail-inbox .acc-name,
+  .mail-sent .acc-name,
+  .mail-inbox .sender-name,
+  .mail-inbox .subject,
+  .mail-sent .subject,
+  .mail-sent .meta-name,
+  .mail-sent .mail-subject-lg,
+  .mail-inbox .detail-subject-line .subject-text,
+  .mail-inbox .detail-meta-layout .sender-name,
+  .mail-inbox .reply-title,
+  .mail-inbox .att-name,
+  .mail-sent .att-name,
+  .mail-inbox .unread { color: var(--oa-text) !important; }
+  .mail-inbox .section-title,
+  .mail-sent .section-title,
+  .mail-inbox .acc-email,
+  .mail-sent .acc-email,
+  .mail-inbox .sender-email,
+  .mail-inbox .preview,
+  .mail-sent .preview,
+  .mail-inbox .detail-meta-layout .sender-email,
+  .mail-inbox .detail-meta-layout .mail-time,
+  .mail-inbox .recipient-label,
+  .mail-inbox .collapsed-input,
+  .mail-inbox .att-size,
+  .mail-sent .att-size,
+  .mail-sent .meta-email,
+  .mail-sent .meta-sub,
+  .mail-sent .line-label,
+  .mail-sent .page-title .sub-text { color: var(--oa-muted) !important; }
+  .mail-inbox .menu-item:hover,
+  .mail-inbox .account-item:hover,
+  .mail-sent .menu-item:hover,
+  .mail-sent .account-item:hover { background: var(--oa-hover) !important; }
+  .mail-inbox .menu-item.active,
+  .mail-inbox .account-item.active,
+  .mail-sent .menu-item.active,
+  .mail-sent .account-item.active { background: #1a3d75 !important; color: #bdd8ff !important; }
+  .mail-inbox .toolbar,
+  .mail-sent .toolbar { border-color: var(--oa-border) !important; }
+  .mail-inbox .detail-page { background: var(--oa-surface-muted) !important; color: var(--oa-text); }
+  .mail-inbox .detail-toolbar,
+  .mail-inbox .detail-subject-line,
+  .mail-inbox .detail-meta-layout,
+  .mail-inbox .mail-attach,
+  .mail-inbox .quick-reply-bar,
+  .mail-sent .mail-meta,
+  .mail-sent .mail-attach { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+  .mail-inbox .detail-toolbar .el-button,
+  .mail-inbox .collapsed-actions .el-button,
+  .mail-inbox .reply-left-tools .el-button { color: #c2d7f5 !important; }
+  .mail-inbox .detail-toolbar .el-button:hover { background: var(--oa-hover) !important; color: #a9ccff !important; }
+  .mail-inbox .detail-meta-layout .meta-more,
+  .mail-inbox .quick-reply-collapsed,
+  .mail-inbox .quick-reply-expanded,
+  .mail-inbox .attach-card,
+  .mail-sent .attach-card { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; color: var(--oa-text) !important; }
+  .mail-inbox .quick-reply-collapsed:hover,
+  .mail-inbox .attach-card:hover,
+  .mail-sent .attach-card:hover { background: var(--oa-hover) !important; border-color: #527cbb !important; }
+  .mail-inbox .meta-more,
+  .mail-inbox .meta-recipient-row,
+  .mail-inbox .mail-attach .attach-title,
+  .mail-sent .mail-attach .attach-title { color: #c2d0e8 !important; }
+  .mail-inbox .mail-attach .att-icon,
+  .mail-sent .mail-attach .att-icon { color: #183052 !important; }
+  /* Email HTML may contain inline dark text, so retain a reading-paper surface. */
+  .mail-inbox .mail-content,
+  .mail-sent .mail-content { background: #fff !important; color: #303133 !important; border-color: var(--oa-border) !important; }
+  .mail-inbox .mail-content a,
+  .mail-sent .mail-content a { color: #1463b6; }
+
+  .layout-container .cloud-workspace { background: transparent !important; color: var(--oa-text) !important; }
+  .layout-container .cloud-sidebar,
+  .layout-container .cloud-workspace .filter-bar,
+  .layout-container .files-surface { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+  .layout-container .cloud-brand,
+  .layout-container .storage-panel,
+  .layout-container .categories,
+  .layout-container .file-toolbar,
+  .layout-container .selection-bar { border-color: var(--oa-border) !important; }
+  .layout-container .cloud-brand,
+  .layout-container .side-heading,
+  .layout-container .tile-name,
+  .layout-container .file-toolbar h2,
+  .layout-container .cloud-workspace .name-cell { color: var(--oa-text) !important; }
+  .layout-container .cloud-brand span,
+  .layout-container .storage-title,
+  .layout-container .storage-counts b,
+  .layout-container .breadcrumbs button { color: #9ec4ff !important; }
+  .layout-container .storage-counts b.green { color: #8de2ca !important; }
+  .layout-container .storage-meta,
+  .layout-container .storage-counts span,
+  .layout-container .tile-meta,
+  .layout-container .cloud-workspace .pagination,
+  .layout-container .breadcrumbs .el-icon { color: var(--oa-muted) !important; }
+  .layout-container .storage-counts div,
+  .layout-container .resource-tile,
+  .layout-container .preview-area { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; }
+  .layout-container .cloud-workspace .nav-item { color: #c2d0e8 !important; }
+  .layout-container .cloud-workspace .nav-item:hover,
+  .layout-container .resource-tile:hover,
+  .layout-container .resource-tile.selected { background: var(--oa-hover) !important; border-color: #527cbb !important; color: #c9e0ff !important; }
+  .layout-container .cloud-workspace .nav-item.active,
+  .layout-container .selection-bar { background: #1a3d75 !important; color: #d4e6ff !important; }
+  .layout-container .file-table th.el-table__cell { background: var(--oa-surface-muted) !important; color: var(--oa-muted) !important; }
+  .layout-container .type-folder { color: #ffd29a !important; }
+  .layout-container .type-image,
+  .layout-container .type-archive { color: #d6baff !important; }
+  .layout-container .type-video { color: #ffb0cb !important; }
+  .layout-container .type-audio { color: #8de2ca !important; }
+  .layout-container .type-document { color: #a9ccff !important; }
+  .layout-container .type-other { color: #c2d0e8 !important; }
+
+  .layout-container .note-manage .side-left,
+  .layout-container .note-manage .side-right { background: transparent !important; }
+  .layout-container .note-manage .side-left.card-box { background: var(--oa-surface) !important; }
+  .layout-container .note-manage .side-header,
+  .layout-container .note-card .nc-footer { border-color: var(--oa-border) !important; }
+  .layout-container .note-manage .catalog-tree { background: transparent !important; color: var(--oa-text) !important; }
+  .layout-container .note-manage .el-tree-node__content:hover,
+  .layout-container .note-manage .el-tree-node:focus > .el-tree-node__content { background: var(--oa-hover) !important; }
+  .layout-container .note-manage .el-tree-node.is-current > .el-tree-node__content { background: #1a3d75 !important; color: #d4e6ff !important; }
+  .layout-container .note-manage .more-icon { color: var(--oa-muted) !important; }
+  .layout-container .note-manage .more-icon:hover { background: var(--oa-hover) !important; color: #a9ccff !important; }
+  .layout-container .note-card .nc-title,
+  .layout-container .note-manage .list-title,
+  .layout-container .note-manage .attach-item .fname { color: var(--oa-text) !important; }
+  .layout-container .note-card .nc-content { color: #c2d0e8 !important; }
+  .layout-container .note-card .nc-time,
+  .layout-container .note-manage .attach-item .fsize { color: var(--oa-muted) !important; }
+  .layout-container .note-manage .attach-item { background: var(--oa-surface-muted) !important; }
+  .layout-container .note-manage .list-title:hover { color: #a9ccff !important; }
+
+  .layout-container .meeting-room-page { background: transparent !important; }
+  .layout-container .meeting-room-page .page-header h2 { color: var(--oa-text) !important; }
+  .layout-container .meeting-room-page .page-header p,
+  .layout-container .meeting-room-page .result-count,
+  .layout-container .meeting-room-page .no-image { color: var(--oa-muted) !important; }
+  .layout-container .meeting-room-page .card-box { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+  .layout-container .meeting-room-page .el-table th.el-table__cell { background: var(--oa-surface-muted) !important; color: var(--oa-muted) !important; }
+  .layout-container .meeting-room-page .el-table td.el-table__cell { color: var(--oa-text) !important; }
+  .layout-container .meeting-room-page .room-image-uploader .el-upload { background: var(--oa-surface-muted) !important; border-color: #527cbb !important; }
+  .layout-container .meeting-room-page .upload-placeholder { color: #a9ccff !important; }
+
+  .layout-container .ai-page,
+  .layout-container .assistant-panel { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+  .layout-container .conversation-panel { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; }
+  .layout-container .conversation-head,
+  .layout-container .assistant-head,
+  .layout-container .mode-bar,
+  .layout-container .composer { border-color: var(--oa-border) !important; }
+  .layout-container .conversation-head h2,
+  .layout-container .conversation-item b,
+  .layout-container .assistant-head h1,
+  .layout-container .empty-state h2,
+  .layout-container .message-meta b { color: var(--oa-text) !important; }
+  .layout-container .section-label { color: #8db8ff !important; }
+  .layout-container .conversation-item { color: var(--oa-muted) !important; }
+  .layout-container .conversation-item:hover { background: var(--oa-hover) !important; }
+  .layout-container .conversation-item.active { background: #1a3d75 !important; border-color: #527cbb !important; color: #bdd8ff !important; }
+  .layout-container .conversation-item small,
+  .layout-container .assistant-head p,
+  .layout-container .empty-state > p,
+  .layout-container .message-meta small,
+  .layout-container .composer-actions > span,
+  .layout-container .privacy-hint { color: var(--oa-muted) !important; }
+  .layout-container .assistant-icon,
+  .layout-container .empty-icon { background: #1d5194 !important; color: #fff !important; }
+  .layout-container .config-alert { background: #49372c !important; color: #ffd29a !important; }
+  .layout-container .prompt-grid button,
+  .layout-container .ai-page .message-text,
+  .layout-container .composer-box { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; color: var(--oa-text) !important; }
+  .layout-container .prompt-grid button:hover { background: var(--oa-hover) !important; border-color: #527cbb !important; color: #bdd8ff !important; }
+  .layout-container .message.user .message-text { background: #173663 !important; border-color: #446da8 !important; }
+  .layout-container .message-avatar { background: #263b56 !important; color: #c2d0e8 !important; }
+  .layout-container .message.assistant .message-avatar { background: #1a3d75 !important; color: #a9ccff !important; }
+  .layout-container .composer-box .el-textarea__inner { background: transparent !important; box-shadow: none !important; color: var(--oa-text) !important; }
+  .layout-container .ai-page .el-radio-button__inner { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; color: #c2d0e8 !important; }
+  .layout-container .ai-page .el-radio-button__original-radio:checked + .el-radio-button__inner { background: #1a3d75 !important; color: #d4e6ff !important; border-color: #527cbb !important; box-shadow: -1px 0 0 #527cbb !important; }
+  .layout-container .ai-page .el-radio-button.is-disabled .el-radio-button__inner { color: #788ba9 !important; }
+
+  /* ── 即时通讯 / 文件 / 会议室容器兜底（AI 五页已改为 --oa-* 变量驱动，随主题自动适配）── */
+  .layout-container :is(.im-page, .filter-bar, .cloud-sidebar, .files-surface, .meeting-room-page, .side-panel, .panel-block, .tool-card, .goal-box, .ask-box, .tool-catalog, .ai-panel, .ai-box, .drop-area) {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container .nav-item.active {
+    background: #1a3d75 !important;
+    color: #d4e6ff !important;
+  }
+  .layout-container .storage-counts div { background: #16305a !important; }
+  .layout-container .storage-counts b { color: #8db8ff !important; }
+  .layout-container .storage-counts .green { color: #4fd0b0 !important; }
+  .layout-container .storage-meta,
+  .layout-container .storage-title { color: #a9c4ea !important; }
+  .layout-container .cloud-brand { color: #e6eefc !important; border-color: var(--oa-border) !important; }
+}
+
+:root[data-theme='midnight'] .rename-dialog .rename-title,
+:root[data-theme='midnight'] .rename-dialog .rename-label,
+:root[data-theme='midnight'] .rename-dialog .el-input__inner { color: var(--oa-text) !important; }
+:root[data-theme='midnight'] .rename-dialog .el-input__wrapper { background: var(--oa-surface-muted) !important; box-shadow: 0 0 0 1px var(--oa-border) inset !important; }
+:root[data-theme='midnight'] .share-resource,
+:root[data-theme='midnight'] .preview-area { background: var(--oa-surface-muted) !important; color: var(--oa-text) !important; }
+:root[data-theme='midnight'] .share-help { color: var(--oa-muted) !important; }
+:root[data-theme='midnight'] .note-manage.el-dialog .attach-item { background: var(--oa-surface-muted) !important; }
+:root[data-theme='midnight'] .note-manage.el-dialog .attach-item .fname { color: var(--oa-text) !important; }
+:root[data-theme='midnight'] .note-manage.el-dialog .attach-item .fsize { color: var(--oa-muted) !important; }
+
+/* The two home dashboards share the midnight console treatment. */
+:root[data-theme='midnight'] {
+  .layout-container .dashboard-workbench .welcome-panel {
+    background: linear-gradient(110deg, #102947 0%, #0c213c 62%, #142e54 100%) !important;
+    border: 1px solid #315582 !important;
+    box-shadow: inset 0 1px 0 rgba(133, 183, 255, .17), 0 12px 32px rgba(0, 8, 28, .3) !important;
+  }
+  .layout-container .dashboard-workbench .welcome-panel::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0 47px, rgba(110, 157, 237, .045) 48px),
+      repeating-linear-gradient(0deg, transparent 0 47px, rgba(110, 157, 237, .045) 48px);
+    content: '';
+  }
+  /* 深色主题也显示欢迎区装饰图，只压暗配色（见 dashboard/index.vue 的 scoped 规则） */
+  .layout-container .dashboard-workbench .eyebrow,
+  .layout-container .dashboard-workbench .section-kicker { color: #89baff !important; }
+  .layout-container .dashboard-workbench .welcome-copy h1 { color: #f2fbff !important; }
+  .layout-container .dashboard-workbench .welcome-desc,
+  .layout-container .dashboard-workbench .welcome-meta { color: #b3d3e8 !important; }
+  .layout-container .dashboard-workbench .metric-card,
+  .layout-container .dashboard-workbench .surface,
+  .layout-container .platform-dashboard .metric-item,
+  .layout-container .platform-dashboard .surface {
+    background: linear-gradient(150deg, #112c4b, #0d213b) !important;
+    border: 1px solid #2a4d6c !important;
+    box-shadow: inset 0 1px 0 rgba(115, 163, 235, .12), 0 9px 24px rgba(0, 7, 25, .24) !important;
+  }
+  .layout-container .dashboard-workbench .metric-card:nth-child(1),
+  .layout-container .platform-dashboard .metric-item:nth-child(1) { border-top: 2px solid #79b4ff !important; }
+  .layout-container .dashboard-workbench .metric-card:nth-child(2),
+  .layout-container .platform-dashboard .metric-item:nth-child(2) { border-top: 2px solid #478fff !important; }
+  .layout-container .dashboard-workbench .metric-card:nth-child(3),
+  .layout-container .platform-dashboard .metric-item:nth-child(3) { border-top: 2px solid #f3be72 !important; }
+  .layout-container .dashboard-workbench .metric-card:nth-child(4),
+  .layout-container .platform-dashboard .metric-item:nth-child(4) { border-top: 2px solid #ff809c !important; }
+  .layout-container .dashboard-workbench .metric-icon.blue,
+  .layout-container .platform-dashboard .metric-icon.blue,
+  .layout-container .platform-dashboard .shortcut-grid span.blue { background: #1b3766 !important; color: #a8ccff !important; }
+  .layout-container .dashboard-workbench .metric-icon.mint,
+  .layout-container .platform-dashboard .metric-icon.green,
+  .layout-container .platform-dashboard .shortcut-grid span.green { background: #1e3567 !important; color: #88b6ff !important; }
+  .layout-container .dashboard-workbench .metric-icon.amber,
+  .layout-container .platform-dashboard .metric-icon.amber,
+  .layout-container .platform-dashboard .shortcut-grid span.amber { background: #403c32 !important; color: #f5ce88 !important; }
+  .layout-container .dashboard-workbench .metric-icon.rose,
+  .layout-container .platform-dashboard .metric-icon.red,
+  .layout-container .platform-dashboard .shortcut-grid span.red { background: #453247 !important; color: #ffa3b9 !important; }
+  .layout-container .platform-dashboard .shortcut-grid span.gray { background: #293c55 !important; color: #c7d9ec !important; }
+  .layout-container .dashboard-workbench .metric-content strong,
+  .layout-container .platform-dashboard .metric-copy strong { color: #effaff !important; }
+  .layout-container .dashboard-workbench .metric-content span,
+  .layout-container .platform-dashboard .metric-copy small { color: #c0d7e9 !important; }
+  .layout-container .dashboard-workbench .metric-content small,
+  .layout-container .platform-dashboard .metric-copy > span,
+  .layout-container .platform-dashboard .metric-arrow { color: #91acc8 !important; }
+
+  .layout-container .dashboard-workbench .section-heading h2,
+  .layout-container .platform-dashboard .panel-header h2,
+  .layout-container .platform-dashboard .dashboard-header h1 { color: #effaff !important; }
+  .layout-container .dashboard-workbench .section-heading > span,
+  .layout-container .dashboard-workbench .chart-caption,
+  .layout-container .platform-dashboard .dashboard-header p,
+  .layout-container .platform-dashboard .panel-header p,
+  .layout-container .platform-dashboard .subtle,
+  .layout-container .platform-dashboard .updated-time,
+  .layout-container .platform-dashboard .trend-summary { color: #9cb7d2 !important; }
+  .layout-container .platform-dashboard .live-badge { background: #1b3561 !important; color: #a8ccff !important; }
+  .layout-container .platform-dashboard .live-badge i { background: #79b4ff !important; box-shadow: 0 0 0 3px rgba(121, 180, 255, .16) !important; }
+  .layout-container .platform-dashboard .trend-summary b { color: #a8ccff !important; }
+  .layout-container .platform-dashboard .el-radio-button__inner { background: #0c213b !important; border-color: #2a4d6c !important; color: #bdd1e4 !important; }
+  .layout-container .platform-dashboard .el-radio-button__original-radio:checked + .el-radio-button__inner { background: #1e4079 !important; border-color: #79b4ff !important; color: #edf5ff !important; box-shadow: -1px 0 0 #79b4ff !important; }
+  .layout-container .platform-dashboard .metric-item:hover,
+  .layout-container .platform-dashboard .shortcut-grid button:hover { border-color: #79b4ff !important; background: #19375f !important; }
+  .layout-container .dashboard-workbench .quick-item { color: #c0d7e9 !important; }
+  .layout-container .dashboard-workbench .quick-item:hover,
+  .layout-container .dashboard-workbench .text-action { color: #93bfff !important; }
+  .layout-container .dashboard-workbench .quick-icon { background: #1a3765 !important; color: #a8ccff !important; box-shadow: inset 0 0 0 1px #3a6199; }
+  .layout-container .dashboard-workbench .quick-item:nth-child(4n + 2) .quick-icon { background: #1b3262 !important; color: #84adff !important; box-shadow: inset 0 0 0 1px #405d9b; }
+  .layout-container .dashboard-workbench .quick-item:nth-child(4n + 3) .quick-icon { background: #22375f !important; color: #b9d4ff !important; box-shadow: inset 0 0 0 1px #506aa0; }
+  .layout-container .dashboard-workbench .quick-item:nth-child(4n + 4) .quick-icon { background: #25365d !important; color: #8dafff !important; box-shadow: inset 0 0 0 1px #506595; }
+  .layout-container .dashboard-workbench .list-row,
+  .layout-container .platform-dashboard .audit-list button { border-color: #25445f !important; color: #d5e7f3 !important; }
+  .layout-container .dashboard-workbench .list-row:hover b,
+  .layout-container .platform-dashboard .audit-list button:hover .event-main b { color: #93bfff !important; }
+  .layout-container .dashboard-workbench .task-mark,
+  .layout-container .platform-dashboard .event-mark.success { background: #1b3561 !important; color: #a8ccff !important; }
+  .layout-container .dashboard-workbench .notice-mark { background: #25365d !important; color: #8dafff !important; }
+  .layout-container .platform-dashboard .event-mark.failed { background: #493743 !important; color: #ffa3b9 !important; }
+  .layout-container .dashboard-workbench .row-arrow,
+  .layout-container .platform-dashboard .shortcut-arrow { color: #8cabc5 !important; }
+  .layout-container .platform-dashboard .account-legend div,
+  .layout-container .platform-dashboard .event-main small,
+  .layout-container .platform-dashboard .audit-list time,
+  .layout-container .platform-dashboard .shortcut-grid small { color: #9cb7d2 !important; }
+  .layout-container .platform-dashboard .account-legend b,
+  .layout-container .platform-dashboard .event-main b,
+  .layout-container .platform-dashboard .shortcut-grid b { color: #e5f3fc !important; }
+  .layout-container .platform-dashboard .shortcut-grid button { background: #112b46 !important; border-color: #2a4d6c !important; }
+
+  /* ── 流程中心统计卡的四个迷你图：底轨/点阵压深，指针与读数提亮，主色换亮色系 ── */
+  --mini-track: #23406b;
+  --mini-cell: #1c3459;
+  --mini-needle: #c3d9f5;
+  --mini-value: #eef5ff;
+  --mini-value-unit: #8da1c2;
+  .layout-container .process-page .stat-card.started .stat-viz > * { --c: #79b4ff !important; }
+  .layout-container .process-page .stat-card.todo .stat-viz > * { --c: #f3be72 !important; --c-pending: #f3be72 !important; }
+  .layout-container .process-page .stat-card.done .stat-viz > * { --c: #5ad0c3 !important; }
+  .layout-container .process-page .stat-card.copy .stat-viz > * { --c: #b08cf0 !important; }
+  /* 首页指标卡里的迷你波形球同理：浅底球体在深蓝卡上同样突兀 */
+  .layout-container .orb-body { background: #1b3561 !important; }
+  .layout-container .orb-value {
+    color: #eaf4ff !important;
+    text-shadow: 0 0 7px rgba(0, 6, 20, .8), 0 0 3px rgba(0, 6, 20, .65) !important;
+  }
+  .layout-container .mini-orb::after { box-shadow: inset 0 -7px 12px rgba(255, 255, 255, .08), inset 0 7px 14px rgba(0, 6, 20, .4) !important; }
+  /* hover 时统计卡数字取 --tone，原值在深蓝底上偏暗，统一提到亮色系 */
+  .layout-container .process-page .stat-card.started { --tone: #79b4ff !important; }
+  .layout-container .process-page .stat-card.todo { --tone: #f3be72 !important; }
+  .layout-container .process-page .stat-card.done { --tone: #5ad0c3 !important; }
+  .layout-container .process-page .stat-card.copy { --tone: #b08cf0 !important; }
+}
+
+/* 深色主题：页面级适配。dark 走中性深灰，和 midnight 的蓝调、glass 的暖调区分开；
+   这里的规则只在 [data-theme='dark'] 下生效，不影响其他主题 */
+:root[data-theme='dark'] {
+  /* ── 全站通用：加载遮罩、浅色 tag、表格 ── */
+  .el-loading-mask { background-color: rgba(20, 22, 27, .72) !important; }
+  .el-tag {
+    --el-tag-bg-color: #262b33;
+    --el-tag-border-color: #3a414c;
+    --el-tag-text-color: #d9dee6;
+  }
+  .layout-container .el-table { color: #cbd1da !important; }
+  .layout-container .el-table .el-table__cell { background-color: var(--oa-surface) !important; }
+  .layout-container .el-table th.el-table__cell { background-color: var(--oa-surface-muted) !important; color: var(--oa-muted) !important; }
+  .layout-container .el-table__body tr:hover > td.el-table__cell { background-color: #262c35 !important; }
+
+  /* ── 首页：hero 面板 + 指标卡 + 快捷入口 ── */
+  .layout-container .dashboard-workbench .welcome-panel {
+    background: linear-gradient(106deg, #232b37 0%, #1c222a 56%, #1e2a2a 100%) !important;
+    border-color: #3a424e !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 12px 32px rgba(0, 0, 0, .3) !important;
+  }
+  .layout-container .dashboard-workbench .welcome-panel .welcome-copy h1 { color: #f2f4f8 !important; }
+  .layout-container .dashboard-workbench .welcome-panel .welcome-desc,
+  .layout-container .dashboard-workbench .welcome-panel .welcome-meta { color: #9aa3b0 !important; }
+  .layout-container .dashboard-workbench .eyebrow,
+  .layout-container .dashboard-workbench .section-kicker { color: #7fb0ff !important; }
+  .layout-container .dashboard-workbench .section-heading h2 { color: #eef0f4 !important; }
+  .layout-container .dashboard-workbench .section-heading > span,
+  .layout-container .dashboard-workbench .chart-caption { color: #8b939f !important; }
+  /* hero 装饰插画：白色小卡片换深底，保留图形不隐藏 */
+  .layout-container .dashboard-workbench .art-card {
+    background: #2a3038 !important;
+    box-shadow: 0 7px 18px rgba(0, 0, 0, .32) !important;
+  }
+  .layout-container .dashboard-workbench .art-center { border-color: rgba(255, 255, 255, .14) !important; }
+  .layout-container .dashboard-workbench .orbit-one { border-color: rgba(126, 176, 255, .22) !important; }
+  .layout-container .dashboard-workbench .orbit-two { border-color: rgba(79, 208, 176, .2) !important; }
+  /* 指标图标：浅色底换深色底，图标色提亮 */
+  .layout-container .dashboard-workbench .metric-icon.blue { background: #1c2b42 !important; color: #79a8f5 !important; }
+  .layout-container .dashboard-workbench .metric-icon.mint { background: #18302d !important; color: #4fd0b0 !important; }
+  .layout-container .dashboard-workbench .metric-icon.amber { background: #322a1c !important; color: #e8b96a !important; }
+  .layout-container .dashboard-workbench .metric-icon.rose { background: #32222a !important; color: #ef8fa0 !important; }
+  /* 快捷入口图标：颜色来自内联 style，这里按序号统一成深色系 */
+  .layout-container .dashboard-workbench .quick-icon { background: #1c2b42 !important; color: #79a8f5 !important; }
+  .layout-container .dashboard-workbench .quick-item:nth-child(4n + 2) .quick-icon { background: #18302d !important; color: #4fd0b0 !important; }
+  .layout-container .dashboard-workbench .quick-item:nth-child(4n + 3) .quick-icon { background: #322a1c !important; color: #e8b96a !important; }
+  .layout-container .dashboard-workbench .quick-item:nth-child(4n + 4) .quick-icon { background: #32222a !important; color: #ef8fa0 !important; }
+  .layout-container .dashboard-workbench .quick-item { color: #a9b2bf !important; }
+  .layout-container .dashboard-workbench .quick-item:hover,
+  .layout-container .dashboard-workbench .text-action { color: #7fb0ff !important; }
+  .layout-container .dashboard-workbench .list-row { border-color: #2b313a !important; }
+  .layout-container .dashboard-workbench .list-row:hover b { color: #7fb0ff !important; }
+  .layout-container .dashboard-workbench .row-main b { color: #d7dce4 !important; }
+  .layout-container .dashboard-workbench .row-main small,
+  .layout-container .dashboard-workbench .row-arrow { color: #8b939f !important; }
+  .layout-container .dashboard-workbench .task-mark { background: #1c2b42 !important; color: #79a8f5 !important; }
+  .layout-container .dashboard-workbench .notice-mark { background: #322a1c !important; color: #e8b96a !important; }
+
+  /* ── 流程中心 ── */
+  .layout-container .process-hero,
+  .layout-container .process-filter-panel,
+  .layout-container .process-list-panel {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 9px 24px rgba(0, 0, 0, .22) !important;
+  }
+  .layout-container .process-hero-copy h1 { color: #eef0f4 !important; }
+  .layout-container .process-hero-hint { color: #99a1ae !important; }
+  .layout-container .list-panel-heading h2,
+  .layout-container .panel-caption h2 { color: #e6e9ee !important; }
+  .layout-container .panel-caption p,
+  .layout-container .list-panel-heading p { color: #8b939f !important; }
+  .layout-container .process-tabs .el-tabs__item { color: #99a1ae !important; }
+  .layout-container .process-tabs .el-tabs__item.is-active { color: #7fb0ff !important; }
+  .layout-container .process-page .type-card,
+  .layout-container .process-page .detail-progress { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+
+  /* ── 任务 ── */
+  .layout-container .task-card {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  /* 任务详情弹窗（task/received.vue 与 task/index.vue 共用 .task-detail）：
+     组件内散落大量亮色硬编码，这里整体压深；只挂 midnight，其余主题不受影响 */
+  .task-detail {
+    .detail-title,
+    .section-label,
+    .divider-label { color: var(--oa-text) !important; }
+    .section-label { border-left-color: var(--oa-primary) !important; }
+    .detail-row .label { color: var(--oa-muted) !important; }
+    .detail-row .value { color: var(--oa-text) !important; }
+    .desc-box {
+      background: var(--oa-surface-muted) !important;
+      border: 1px solid var(--oa-border) !important;
+      color: var(--oa-text) !important;
+    }
+    .el-descriptions__label {
+      background: var(--oa-surface-muted) !important;
+      color: var(--oa-muted) !important;
+    }
+    .el-descriptions__content {
+      background: var(--oa-surface) !important;
+      color: var(--oa-text) !important;
+    }
+    .el-progress__text { color: var(--oa-text) !important; }
+    .upload-tip { color: var(--oa-muted) !important; }
+    .log-card {
+      background: var(--oa-surface) !important;
+      border-color: var(--oa-border) !important;
+      .log-content { color: var(--oa-text) !important; }
+      .log-meta { color: var(--oa-muted) !important; }
+      .log-attach { border-top-color: var(--oa-border) !important; }
+      .attach-item { color: var(--oa-text) !important; }
+    }
+  }
+
+  /* ── 考勤打卡 ── */
+  /* 去卡片：hero 与首页 welcome 一致，不给底色，只用一条底线分块 */
+  .layout-container .attendance-workbench .attendance-hero {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--oa-border) !important;
+  }
+  .layout-container .attendance-workbench .attendance-hero .hero-copy h1 { color: #eef0f4 !important; }
+  .layout-container .attendance-workbench .attendance-hero .hero-copy p:not(.eyebrow),
+  .layout-container .attendance-workbench .attendance-hero .hero-meta { color: #99a1ae !important; }
+  .layout-container .attendance-workbench .eyebrow,
+  .layout-container .attendance-workbench .section-kicker { color: #7fb0ff !important; }
+  .layout-container .attendance-workbench .section-heading h2 { color: #eef0f4 !important; }
+  .layout-container .attendance-workbench .schedule-strip {
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--oa-border) !important;
+    border-bottom: 1px solid var(--oa-border) !important;
+  }
+  .layout-container .attendance-workbench .schedule-strip b { color: #dfe3ea !important; }
+  .layout-container .attendance-workbench .schedule-strip span { color: #99a1ae !important; }
+  .layout-container .attendance-workbench .punch-button.on-duty {
+    background: #1a2f2b !important;
+    border-color: #2c4a43 !important;
+    color: #6fd3ac !important;
+  }
+  .layout-container .attendance-workbench .punch-button.on-duty .punch-button-icon { background: #21403a !important; color: #6fd3ac !important; }
+  .layout-container .attendance-workbench .punch-button.off-duty {
+    background: #1c2b42 !important;
+    border-color: #2d4160 !important;
+    color: #8fb6f5 !important;
+  }
+  .layout-container .attendance-workbench .punch-button.off-duty .punch-button-icon { background: #22344f !important; color: #8fb6f5 !important; }
+  .layout-container .attendance-workbench .location-note {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px dashed var(--oa-border) !important;
+    color: #a8c4ea !important;
+  }
+  .layout-container .attendance-workbench .attendance-tip { background: transparent !important; border-top: 1px solid var(--oa-border) !important; color: #e3c288 !important; }
+  .layout-container .attendance-workbench .status-dot { color: #8b939f !important; }
+
+  /* ── 邮件 / 即时通讯 / 文件 / AI / 会议室：容器底色统一走主题 ── */
+  .layout-container :is(.im-page, .conversation-panel, .nav-item.active, .filter-bar, .cloud-sidebar, .files-surface, .ai-page, .knowledge-page, .ocr-page, .agent-page, .approval-page, .side-panel, .panel-block, .tool-card, .goal-box, .ask-box, .tool-catalog, .ai-panel, .ai-box, .drop-area, .meeting-room-page) {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container :is(.tool-chip, .chip, .menu-item.active, .account-item.active) {
+    background: #262b33 !important;
+    color: #d9dee6 !important;
+  }
+  /* AI 页的提示条与示例按钮 */
+  .layout-container .tip {
+    background: var(--oa-surface-muted) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-muted) !important;
+  }
+  .layout-container .samples button {
+    background: #262b33 !important;
+    border-color: #3a414c !important;
+    color: #a9b2bf !important;
+  }
+  .layout-container .samples button:hover { background: #1d2b42 !important; border-color: #4a6a99 !important; color: #7fb0ff !important; }
+  /* 文件管理：容量统计小格 */
+  .layout-container .storage-counts div { background: #232830 !important; }
+  .layout-container .storage-counts b { color: #8fb6f5 !important; }
+  .layout-container .storage-counts .green { color: #4fd0b0 !important; }
+  .layout-container .storage-meta,
+  .layout-container .storage-title { color: #a9b2bf !important; }
+  .layout-container .cloud-brand { color: #e6e9ee !important; border-color: var(--oa-border) !important; }
+  /* 通讯录：联系人卡片的 hover 遮罩 */
+  .layout-container .ac-mask { background: rgba(28, 32, 38, .92) !important; }
+  /* 首页指标卡里的迷你波形球 */
+  .layout-container .orb-body { background: #232a34 !important; }
+  .layout-container .orb-value {
+    color: #e6ebf2 !important;
+    text-shadow: 0 0 7px rgba(0, 0, 0, .75), 0 0 3px rgba(0, 0, 0, .6) !important;
+  }
+  .layout-container .mini-orb::after { box-shadow: inset 0 -7px 12px rgba(255, 255, 255, .07), inset 0 7px 14px rgba(0, 0, 0, .35) !important; }
+  /* 头像默认底色 */
+  .layout-container .el-avatar { background: #2a3038 !important; color: #d9dee6 !important; }
+
+  /* ── 流程中心统计卡：图标底 + 四个迷你图（底轨/指针/点阵/中心读数/主色）── */
+  --mini-track: #2b323c;
+  --mini-cell: #2a3139;
+  --mini-needle: #c6ccd6;
+  --mini-value: #eef0f4;
+  --mini-value-unit: #99a1ae;
+  .layout-container .process-page .stat-card.started .stat-icon { background: #1c2b42 !important; color: #79a8f5 !important; }
+  .layout-container .process-page .stat-card.todo .stat-icon { background: #322a1c !important; color: #e8b96a !important; }
+  .layout-container .process-page .stat-card.done .stat-icon { background: #18302d !important; color: #4fd0b0 !important; }
+  .layout-container .process-page .stat-card.copy .stat-icon { background: #2a2440 !important; color: #b3a4f7 !important; }
+  /* 迷你图主色是内联变量，必须 !important 才能盖住 */
+  .layout-container .process-page .stat-card.started .stat-viz > * { --c: #79a8f5 !important; }
+  .layout-container .process-page .stat-card.todo .stat-viz > * { --c: #e8b96a !important; --c-pending: #e8b96a !important; }
+  .layout-container .process-page .stat-card.done .stat-viz > * { --c: #4fd0b0 !important; }
+  .layout-container .process-page .stat-card.copy .stat-viz > * { --c: #b3a4f7 !important; }
+  /* 大数字与副标题：组件 scoped 里写的是浅底用的深蓝字，深底上几乎不可见 */
+  .layout-container .process-page .stat-card .num { color: var(--oa-text) !important; }
+  .layout-container .process-page .stat-card .title { color: var(--oa-muted) !important; }
+  /* --tone 还兼作 hover 时的数字色和图标色，原值是浅底用的深饱和色，深底上要提亮 */
+  .layout-container .process-page .stat-card.started { --tone: #79a8f5 !important; }
+  .layout-container .process-page .stat-card.todo { --tone: #e8b96a !important; }
+  .layout-container .process-page .stat-card.done { --tone: #4fd0b0 !important; }
+  .layout-container .process-page .stat-card.copy { --tone: #b3a4f7 !important; }
+}
+
+:root[data-theme='glass'] {
+  .layout-container :is(.card-box, .search-bar, .surface, .metric-card, .metric-item, .stat-card, .panel, .chart-panel, .list-panel, .el-card, .process-hero, .process-filter-panel, .process-list-panel, .cloud-sidebar, .files-surface, .filter-bar, .ai-page, .assistant-panel) {
+    background: linear-gradient(125deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .015) 48%), var(--oa-surface) !important;
+  }
+  /* ── 即时通讯 / 文件 / 会议室容器兜底（AI 五页已改为 --oa-* 变量驱动，随主题自动适配）── */
+  .layout-container :is(.im-page, .meeting-room-page, .side-panel, .panel-block, .tool-card, .goal-box, .ask-box, .tool-catalog, .ai-panel, .ai-box, .drop-area) {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container .nav-item.active {
+    background: rgba(255, 158, 105, .25) !important;
+    color: #ffe1c8 !important;
+  }
+  .layout-container .header,
+  .layout-container .tags-bar { background: rgba(30, 32, 40, .42) !important; }
+  .layout-container .el-menu-item.is-active {
+    background: linear-gradient(100deg, rgba(255, 158, 105, .3), rgba(255, 255, 255, .09)) !important;
+    color: #ffe1c8 !important;
+  }
+  .layout-container .el-table {
+    --el-table-bg-color: transparent;
+    --el-table-tr-bg-color: transparent;
+    --el-table-header-bg-color: rgba(255, 255, 255, .09);
+  }
+  .el-button.el-button--primary:not(.is-link) {
+    --el-button-bg-color: #b85e38;
+    --el-button-border-color: #d58050;
+    --el-button-hover-bg-color: #ca6a3d;
+    --el-button-hover-border-color: #e99763;
+    --el-button-text-color: #fff;
+  }
+  .el-dialog__header,
+  .el-dialog__body,
+  .el-dialog__footer { background: transparent !important; }
+
+  .layout-container .process-page .type-card,
+  .layout-container .process-page .detail-progress,
+  .layout-container .process-page .attendance-snapshot,
+  .layout-container .outgoing-preview,
+  .layout-container .cloud-workspace .resource-tile,
+  .layout-container .cloud-workspace .preview-area,
+  .layout-container .meeting-room-page .room-image-uploader .el-upload,
+  .layout-container .ai-page .config-alert {
+    background: var(--oa-surface-muted) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container .process-page .stat-card:hover,
+  .layout-container .process-page .type-card:hover,
+  .layout-container .process-page .type-card.active { background: rgba(255, 154, 96, .17) !important; border-color: rgba(255, 190, 144, .45) !important; }
+  .layout-container .process-page .stat-card.started .stat-icon { background: rgba(255, 154, 96, .2) !important; color: #ffd1ae !important; }
+  .layout-container .process-page .stat-card.todo .stat-icon { background: rgba(233, 189, 120, .2) !important; color: #f7d8a4 !important; }
+  .layout-container .process-page .stat-card.done .stat-icon { background: rgba(156, 205, 137, .2) !important; color: #c8e8b8 !important; }
+  .layout-container .process-page .stat-card.copy .stat-icon { background: rgba(193, 170, 215, .2) !important; color: #e8c9fa !important; }
+  /* ── 流程中心统计卡的四个迷你图：半透明底轨 + 暖调主色，贴合玻璃质感 ── */
+  --mini-track: rgba(255, 255, 255, .16);
+  --mini-cell: rgba(255, 255, 255, .14);
+  --mini-needle: #f0eae4;
+  --mini-value: #f7f3ef;
+  --mini-value-unit: #c4c5cc;
+  .layout-container .process-page .stat-card.started .stat-viz > * { --c: #ff9a60 !important; }
+  .layout-container .process-page .stat-card.todo .stat-viz > * { --c: #eebc76 !important; --c-pending: #eebc76 !important; }
+  .layout-container .process-page .stat-card.done .stat-viz > * { --c: #9ccd89 !important; }
+  .layout-container .process-page .stat-card.copy .stat-viz > * { --c: #c1aad7 !important; }
+  /* 首页指标卡里的迷你波形球：玻璃主题用半透明球体，保留通透感 */
+  .layout-container .orb-body { background: rgba(255, 255, 255, .12) !important; }
+  .layout-container .orb-value {
+    color: #f7f3ef !important;
+    text-shadow: 0 0 7px rgba(0, 0, 0, .5), 0 0 3px rgba(0, 0, 0, .4) !important;
+  }
+  .layout-container .mini-orb::after { box-shadow: inset 0 -7px 12px rgba(255, 255, 255, .1), inset 0 7px 14px rgba(0, 0, 0, .3) !important; }
+  /* hover 时统计卡数字取 --tone，统一到玻璃主题的暖色系 */
+  .layout-container .process-page .stat-card.started { --tone: #ff9a60 !important; }
+  .layout-container .process-page .stat-card.todo { --tone: #eebc76 !important; }
+  .layout-container .process-page .stat-card.done { --tone: #9ccd89 !important; }
+  .layout-container .process-page .stat-card.copy { --tone: #c1aad7 !important; }
+  .layout-container .process-page .type-card .type-name,
+  .layout-container .process-page .progress-header,
+  .layout-container .outgoing-header h2,
+  .layout-container .outgoing-section h3,
+  .layout-container .attendance-snapshot__item strong { color: var(--oa-text) !important; }
+  .layout-container .process-page .node-cell .approver,
+  .layout-container .process-page .outgoing-meta,
+  .layout-container .attendance-snapshot__item span { color: var(--oa-muted) !important; }
+
+  .layout-container .mail-inbox .account-item:hover,
+  .layout-container .mail-sent .account-item:hover { background: var(--oa-hover) !important; }
+  .layout-container .mail-inbox .account-item.active,
+  .layout-container .mail-sent .account-item.active { background: var(--oa-primary-soft) !important; }
+  .layout-container .mail-inbox .quick-reply-collapsed,
+  .layout-container .mail-inbox .quick-reply-expanded,
+  .layout-container .mail-inbox .attach-card,
+  .layout-container .mail-sent .attach-card,
+  .layout-container .mail-inbox .detail-meta-layout .meta-more { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; color: var(--oa-text) !important; }
+  .layout-container .mail-inbox .reply-title,
+  .layout-container .mail-inbox .att-name,
+  .layout-container .mail-sent .att-name,
+  .layout-container .mail-sent .mail-subject-lg { color: var(--oa-text) !important; }
+  .layout-container .mail-inbox .recipient-label,
+  .layout-container .mail-inbox .att-size,
+  .layout-container .mail-sent .att-size,
+  .layout-container .mail-sent .meta-email,
+  .layout-container .mail-sent .meta-sub { color: var(--oa-muted) !important; }
+
+  .layout-container .note-manage .note-card { background: var(--oa-surface) !important; border-left-color: #ffad77 !important; }
+  .layout-container .note-manage .el-tree-node.is-current > .el-tree-node__content { background: var(--oa-primary-soft) !important; }
+  .layout-container .ai-page .assistant-icon,
+  .layout-container .ai-page .empty-icon { background: rgba(255, 154, 96, .26) !important; color: #ffd1ae !important; }
+  .layout-container .ai-page .message-avatar { background: rgba(255, 255, 255, .13) !important; color: var(--oa-text) !important; }
+  .layout-container .ai-page .section-label { color: #ffc69e !important; }
+
+  .process-detail .detail-summary,
+  .process-detail .detail-footer,
+  .process-center-detail .detail-progress,
+  .process-center-detail .timeline-card,
+  .process-detail .review-item,
+  .process-detail .el-descriptions__body,
+  .process-detail .el-descriptions__cell,
+  .process-center-detail .el-descriptions__body,
+  .process-center-detail .el-descriptions__cell {
+    background: rgba(255, 255, 255, .07) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  .process-detail .summary-title,
+  .process-detail .section-title,
+  .process-detail .pre-wrap,
+  .process-center-detail .progress-header,
+  .process-center-detail .timeline-card strong { color: var(--oa-text) !important; }
+  .process-detail .summary-node,
+  .process-detail .review-time,
+  .process-center-detail .timeline-card p { color: var(--oa-muted) !important; }
+}
+
+/* Attendance and process pages have local light surfaces outside the shared cards. */
+:root[data-theme='glass'] {
+  .layout-container .attendance-workbench,
+  .layout-container .attendance-record-page,
+  .layout-container .attendance-statistics-page { background: transparent !important; color: var(--oa-text) !important; }
+  /* 去卡片：glass 下 hero 同样不给玻璃底板与投影，只留一条底线 */
+  .layout-container .attendance-workbench .attendance-hero {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--oa-border) !important;
+    box-shadow: none !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .layout-container .attendance-workbench .hero-copy h1,
+  .layout-container .attendance-workbench .hero-clock strong,
+  .layout-container .attendance-workbench .schedule-strip b,
+  .layout-container .attendance-workbench .metric-card strong,
+  .layout-container .attendance-workbench .records-toolbar h2,
+  .layout-container .attendance-workbench .service-link b,
+  .layout-container .attendance-workbench .settings-title > span,
+  .layout-container .attendance-record-page .page-header h2,
+  .layout-container .attendance-statistics-page .page-header h2,
+  .layout-container .attendance-statistics-page .card-value { color: var(--oa-text) !important; }
+  .layout-container .attendance-workbench .hero-copy p:not(.eyebrow),
+  .layout-container .attendance-workbench .hero-meta,
+  .layout-container .attendance-workbench .hero-clock span,
+  .layout-container .attendance-workbench .schedule-strip span,
+  .layout-container .attendance-workbench .metric-card small,
+  .layout-container .attendance-workbench .metric-card em,
+  .layout-container .attendance-workbench .status-dot,
+  .layout-container .attendance-workbench .chart-caption,
+  .layout-container .attendance-workbench .records-toolbar > div > span,
+  .layout-container .attendance-workbench .service-link small,
+  .layout-container .attendance-workbench .network-note,
+  .layout-container .attendance-workbench .network-note span,
+  .layout-container .attendance-workbench .settings-title small,
+  .layout-container .attendance-workbench .settings-fields label,
+  .layout-container .attendance-record-page .page-header p,
+  .layout-container .attendance-statistics-page .page-header p,
+  .layout-container .attendance-record-page .result-count,
+  .layout-container .attendance-statistics-page .card-label { color: var(--oa-muted) !important; }
+  .layout-container .attendance-workbench .eyebrow,
+  .layout-container .attendance-workbench .section-kicker,
+  .layout-container .attendance-workbench .hero-clock .clock-label { color: #ffbd90 !important; }
+  .layout-container .attendance-workbench .hero-clock,
+  .layout-container .attendance-workbench .schedule-strip {
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--oa-border) !important;
+    border-bottom: 1px solid var(--oa-border) !important;
+    color: var(--oa-text) !important;
+    box-shadow: none !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .layout-container .attendance-workbench .schedule-strip .el-icon { color: #ffbd90 !important; }
+  .layout-container .attendance-workbench .schedule-strip div:nth-child(2) .el-icon { color: #f3ce91 !important; }
+  .layout-container .attendance-workbench .schedule-strip div:nth-child(3) .el-icon { color: #a9d9bd !important; }
+  .layout-container .attendance-workbench .punch-button {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+    backdrop-filter: blur(16px) saturate(130%);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+  }
+  .layout-container .attendance-workbench .punch-button.on-duty { background: rgba(43, 109, 89, .34) !important; border-color: rgba(150, 221, 184, .43) !important; color: #d2f0dc !important; }
+  .layout-container .attendance-workbench .punch-button.off-duty { background: rgba(63, 86, 130, .35) !important; border-color: rgba(166, 191, 241, .42) !important; color: #d8e5ff !important; }
+  .layout-container .attendance-workbench .punch-button.done { background: rgba(42, 48, 58, .48) !important; border-color: var(--oa-border) !important; color: #d3d7df !important; }
+  .layout-container .attendance-workbench .punch-button .punch-button-icon { background: rgba(255, 255, 255, .13) !important; color: inherit !important; }
+  .layout-container .attendance-workbench .punch-button b,
+  .layout-container .attendance-workbench .punch-button small { color: inherit !important; }
+  .layout-container .attendance-workbench .service-icon { background: rgba(255, 255, 255, .13) !important; color: #ffbd90 !important; }
+  .layout-container .attendance-workbench .service-link { border-color: var(--oa-border) !important; }
+  .layout-container .attendance-workbench .service-link > .el-icon { color: var(--oa-muted) !important; }
+  .layout-container .attendance-workbench .attendance-tip { background: transparent !important; border-top: 1px solid var(--oa-border) !important; color: #f4d6a5 !important; }
+  .layout-container .attendance-workbench .schedule-settings { border-color: var(--oa-border) !important; }
+  .layout-container .attendance-record-page .card-box,
+  .layout-container .attendance-statistics-page .card-box {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+    backdrop-filter: var(--oa-backdrop);
+    -webkit-backdrop-filter: var(--oa-backdrop);
+  }
+
+  .layout-container .outgoing-document,
+  .layout-container .application-document {
+    background: var(--oa-surface) !important;
+    border: 1px solid var(--oa-border) !important;
+    color: var(--oa-text) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 14px 34px rgba(9, 10, 18, .18) !important;
+    backdrop-filter: var(--oa-backdrop);
+    -webkit-backdrop-filter: var(--oa-backdrop);
+  }
+  .layout-container .outgoing-header h2,
+  .layout-container .outgoing-section h3,
+  .layout-container .application-meta strong,
+  .layout-container .attendance-snapshot__heading span,
+  .layout-container .attendance-snapshot__item strong,
+  .layout-container .type-card .type-name { color: var(--oa-text) !important; }
+  .layout-container .outgoing-meta,
+  .layout-container .application-meta small,
+  .layout-container .attendance-snapshot__heading small,
+  .layout-container .attendance-snapshot__item span,
+  .layout-container .attendance-snapshot__message,
+  .layout-container .patch-evidence-tip,
+  .layout-container .official-file-help { color: var(--oa-muted) !important; }
+  .layout-container .outgoing-section h3,
+  .layout-container .attendance-snapshot__heading,
+  .layout-container .attendance-snapshot__item,
+  .layout-container .attendance-snapshot__message { border-color: var(--oa-border) !important; }
+  .layout-container .section-caption,
+  .layout-container .official-file-name { color: #ffbd90 !important; }
+  .layout-container .section-caption::before { background: #ff9a60 !important; }
+  .layout-container .incoming-official-upload .el-upload-dragger,
+  .layout-container .outgoing-preview,
+  .layout-container .type-card,
+  .layout-container .outgoing-actions {
+    background: var(--oa-surface-muted) !important;
+    border-color: var(--oa-border) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container .outgoing-preview > header { border-color: var(--oa-border) !important; color: var(--oa-text) !important; }
+  .layout-container .type-card:hover,
+  .layout-container .type-card.active { background: var(--oa-hover) !important; border-color: rgba(255, 190, 144, .48) !important; }
+  .layout-container .type-card .type-icon { background: rgba(255, 154, 96, .2) !important; color: #ffd1ae !important; }
+  .layout-container .type-card:nth-child(4n + 2) .type-icon { background: rgba(156, 205, 137, .19) !important; color: #c8e8b8 !important; }
+  .layout-container .type-card:nth-child(4n + 3) .type-icon { background: rgba(233, 189, 120, .18) !important; color: #f7d8a4 !important; }
+  .layout-container .type-card .check-icon { color: #ffbd90 !important; }
+  .layout-container .process-page .process-tabs .el-tabs__item { color: var(--oa-muted) !important; }
+  .layout-container .process-page .process-tabs .el-tabs__item.is-active { color: #ffbd90 !important; }
+  .layout-container .process-page .process-tabs .el-tabs__nav-wrap::after { background: var(--oa-border) !important; }
+  .process-detail .el-descriptions__label,
+  .process-center-detail .el-descriptions__label { background: rgba(255, 255, 255, .07) !important; }
+  .process-detail .detail-footer { background: var(--oa-dialog-bg) !important; }
+  .layout-container .document-sheet,
+  .layout-container .mail-inbox .mail-content,
+  .layout-container .mail-sent .mail-content {
+    background: #ddd9d2 !important;
+    border-color: rgba(255, 255, 255, .4) !important;
+    color: #29313b !important;
+  }
+  .layout-container .document-sheet h4 { color: #29313b !important; }
+  .layout-container .document-body-preview,
+  .layout-container .document-signature { color: #4e5a68 !important; }
+}
+
+:root[data-density='compact'] {
+  .layout-container .main-content { padding: 14px; }
+  .layout-container .tags-bar { padding-top: 5px; padding-bottom: 5px; }
+  .layout-container .el-menu-item,
+  .layout-container .el-sub-menu__title { height: 40px; line-height: 40px; }
+  .layout-container .el-table .el-table__cell { padding-top: 7px; padding-bottom: 7px; }
+  .layout-container .el-input__wrapper,
+  .layout-container .el-select__wrapper { min-height: var(--oa-control-height); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   数据大屏专用变量 --scr-*
+   大屏是独立的全屏路由（不套 Layout），之前颜色全写死在组件里，完全不跟随主题。
+   这里统一成「RGB 通道串」，同一组值既能给 CSS 用（rgb(var(--x) / .5)），
+   也能给 ECharts 拼成 rgba(...)，不必维护两套色板。
+   默认值（:root）是浅色科技风，三套深色主题各自覆盖。
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --scr-bg-0-rgb: 238 243 251;
+  --scr-bg-1-rgb: 248 251 255;
+  --scr-bg-2-rgb: 230 238 249;
+  --scr-panel-rgb: 255 255 255;
+  --scr-grid-rgb: 24 100 200;
+  --scr-text-rgb: 29 43 77;
+  --scr-text-2-rgb: 90 107 136;
+  --scr-text-3-rgb: 134 149 173;
+  --scr-primary-rgb: 40 120 240;
+  --scr-accent-rgb: 15 95 208;
+  --scr-mint-rgb: 15 158 136;
+  --scr-deep-rgb: 26 95 208;
+  --scr-warn-rgb: 217 130 24;
+  --scr-danger-rgb: 217 74 95;
+  --scr-violet-rgb: 124 92 240;
+  --scr-halo-a: rgba(64, 140, 255, .16);
+  --scr-halo-b: rgba(30, 180, 190, .14);
+  --scr-halo-c: rgba(90, 130, 240, .12);
+}
+/* 深色：沿用原来大屏的深空蓝 */
+:root[data-theme='dark'] {
+  --scr-bg-0-rgb: 3 13 28;
+  --scr-bg-1-rgb: 6 26 51;
+  --scr-bg-2-rgb: 3 12 26;
+  --scr-panel-rgb: 6 24 46;
+  --scr-grid-rgb: 56 182 255;
+  --scr-text-rgb: 232 243 255;
+  --scr-text-2-rgb: 159 195 234;
+  --scr-text-3-rgb: 111 149 194;
+  --scr-primary-rgb: 56 182 255;
+  --scr-accent-rgb: 126 224 255;
+  --scr-mint-rgb: 47 240 208;
+  --scr-deep-rgb: 26 95 208;
+  --scr-warn-rgb: 255 200 81;
+  --scr-danger-rgb: 255 92 124;
+  --scr-violet-rgb: 167 139 250;
+  --scr-halo-a: rgba(24, 96, 190, .38);
+  --scr-halo-b: rgba(10, 128, 140, .26);
+  --scr-halo-c: rgba(20, 90, 180, .24);
+}
+/* 午夜蓝 */
+:root[data-theme='midnight'] {
+  --scr-bg-0-rgb: 7 19 38;
+  --scr-bg-1-rgb: 13 35 64;
+  --scr-bg-2-rgb: 6 16 31;
+  --scr-panel-rgb: 8 22 44;
+  --scr-grid-rgb: 90 150 240;
+  --scr-text-rgb: 237 245 255;
+  --scr-text-2-rgb: 164 184 216;
+  --scr-text-3-rgb: 126 147 184;
+  --scr-primary-rgb: 75 125 255;
+  --scr-accent-rgb: 141 180 255;
+  --scr-mint-rgb: 90 208 195;
+  --scr-deep-rgb: 42 85 184;
+  --scr-warn-rgb: 247 196 108;
+  --scr-danger-rgb: 255 123 143;
+  --scr-violet-rgb: 176 140 240;
+  --scr-halo-a: rgba(40, 90, 190, .34);
+  --scr-halo-b: rgba(20, 110, 160, .26);
+  --scr-halo-c: rgba(30, 80, 170, .24);
+}
+/* 毛玻璃：暖橙调 */
+:root[data-theme='glass'] {
+  --scr-bg-0-rgb: 27 26 34;
+  --scr-bg-1-rgb: 42 37 48;
+  --scr-bg-2-rgb: 22 21 29;
+  --scr-panel-rgb: 39 42 51;
+  --scr-grid-rgb: 255 190 140;
+  --scr-text-rgb: 247 243 239;
+  --scr-text-2-rgb: 201 194 189;
+  --scr-text-3-rgb: 156 148 144;
+  --scr-primary-rgb: 255 154 96;
+  --scr-accent-rgb: 255 199 154;
+  --scr-mint-rgb: 156 205 137;
+  --scr-deep-rgb: 201 106 58;
+  --scr-warn-rgb: 233 189 120;
+  --scr-danger-rgb: 238 142 153;
+  --scr-violet-rgb: 193 170 215;
+  --scr-halo-a: rgba(255, 154, 96, .22);
+  --scr-halo-b: rgba(180, 110, 70, .2);
+  --scr-halo-c: rgba(120, 120, 160, .18);
+}
+
+/* 登录页背景 */
+/* ──────────────────────────────────────────────────────────────
+   全站去卡片（沿用首页 views/dashboard/index.vue 的做法）
+   内容区容器统一去掉外壳：底色 / 边框 / 圆角 / 投影一律清除，
+   内容直接落在页面底色上，层级改由 1px 分隔线与纵向留白建立。
+   只作用于 .layout-container .main-content 内部，顶栏 / 侧栏 /
+   标签栏 / 弹窗 / 表单控件不受影响。
+   这里用 !important 是为了压过上面各主题块里同类的强制上色规则。
+   ────────────────────────────────────────────────────────────── */
+/* #app 前缀是必需的：上面各主题块用的是
+   :root[data-theme=x] .layout-container .process-page .stat-card 这种 (0,5,0) 的
+   !important 规则，只写 .layout-container .main-content (0,3,0) 会被它们压掉。 */
+#app .layout-container .main-content.no-shell :is(
+  .surface, .metric-card, .metric-item, .stat-card, .card-box,
+  .panel, .hero, .welcome-panel, .welcome-hero, .hero-clock,
+  .chart-panel, .list-panel, .table-panel, .filter-panel,
+  .search-bar, .filter-bar, .toolbar,
+  .files-surface, .preview-area, .cloud-sidebar, .resource-tile,
+  .office-page, .settings-workspace, .ai-page, .assistant-panel,
+  .process-hero, .process-filter-panel, .process-list-panel,
+  /* 业务模块自有的卡片：研发 / IM / 会议 / AI */
+  .card, .ledger-card, .detail-tabs, .im-page, .conversation-panel,
+  .meeting-room-page, .side-panel, .panel-block, .tool-card,
+  .goal-box, .ask-box, .tool-catalog, .ai-panel, .ai-box,
+  .knowledge-page, .ocr-page, .agent-page, .approval-page,
+  /* 考勤 / 研发 / 日志等模块自有的卡片 */
+  .structure-panel, .clo-card, .iter-card, .board-card, .ledger-hero,
+  .task-card, .stat-tile, .kpi-card, .logger-card, .log-card, .clo-summary,
+  /* 指标网格 / 两栏工作区容器（系统管理、部门、员工等页面） */
+  .metric-grid, .config-workspace,
+  /* 流程 / 研发 / 任务模块自有的卡片 */
+  .list-card, .candidate-card, .kanban-card, .type-card, .panel-card,
+  .lc-panel, .cockpit, .theme-card, .el-card
+) {
+  background: transparent !important;
+  border: 0 !important;
+  /* 容器之间补一条 1px 横线代替原来的边框，首页统计带 / 区块之间就是这么切的 */
+  border-bottom: 1px solid var(--oa-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 输入框 / 拖拽区不是装饰卡片：底、圆角、投影该去掉，
+   但要保留 1px 边框提示可编辑范围，否则用户看不出该往哪儿输入/拖拽 */
+#app .layout-container .main-content.no-shell :is(.goal-box, .ask-box, .drop-area) {
+  border: 1px solid var(--oa-border) !important;
+}
+
+/* 卡片壳去掉后，选中态仍要看得出来：用主色描边代替原来的底色 / 投影 */
+#app .layout-container .main-content.no-shell :is(
+  .clo-card, .iter-card, .board-card, .task-card, .stat-tile,
+  .theme-card, .resource-tile, .tpl-card
+):is(.active, .is-active, .selected, .is-selected) {
+  border: 1px solid var(--oa-primary) !important;
+}
+
+/* 内容统一贴到脊线：容器失去外壳后，原来的左右内距会把文字往里推，
+   导致标题、数字、表格对不齐首页那条竖线。纵向内距保持不变。 */
+#app .layout-container .main-content.no-shell :is(
+  .metric-item, .metric-card, .stat-card, .stat-tile, .card-box,
+  .surface, .panel, .filter-panel, .table-panel, .structure-panel,
+  .chart-panel, .list-panel, .search-bar, .filter-bar, .toolbar,
+  .hero, .welcome-panel, .welcome-hero, .hero-clock, .card,
+  .punch-panel, .quick-panel, .records-panel, .manage-panel, .run-panel,
+  .el-card__body
+) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* 一排统计里的格子不必各画一条底线：整排统计带已经有上、下两条横线，
+   格与格之间靠竖线分隔（见下方「一排指标卡的线条」规则） */
+#app .layout-container .main-content.no-shell :is(.stat-card, .stat-tile, .metric-card, .metric-item, .type-card) {
+  border-bottom: 0 !important;
+}
+
+/* 研发看板（dev-board）：双栏图表行的底线画在整个板块容器上，左右两栏
+   共享同一条贯穿横线；卡自身不再各画底线（首页同款） */
+#app .layout-container .main-content.no-shell .dev-board :is(.chart-grid, .list-grid) {
+  border-bottom: 1px solid var(--oa-border) !important;
+}
+#app .layout-container .main-content.no-shell .dev-board .chart-grid > .surface,
+#app .layout-container .main-content.no-shell .dev-board .list-grid > .surface {
+  border-bottom: 0 !important;
+}
+
+/* 流程瓶颈分析（bottleneck）：各栏面板不再各画一条断开的底线，
+   整行共用一条贯穿横线（与研发看板同款） */
+#app .layout-container .main-content.no-shell .bottleneck-page :is(.chart-row, .detail-row) {
+  position: relative;
+  border-bottom: 0 !important;
+}
+/* 用伪元素画贯穿横线：绝对定位脱离 el-row 的负 margin 影响，两端顶到页面脊线 */
+#app .layout-container .main-content.no-shell .bottleneck-page :is(.chart-row, .detail-row)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--oa-border);
+  pointer-events: none;
+}
+#app .layout-container .main-content.no-shell .bottleneck-page :is(.chart-row, .detail-row) > .el-col > .panel-card {
+  border-bottom: 0 !important;
+}
+
+/* 代码仓库-仓库洞察：三栏图表与整行热点面板不再各画底线，
+   板块收尾线也去掉（与全站"末尾不留悬空横线"一致）；
+   分隔线由页面在三栏与热点之间画一条贯穿横线 */
+#app .layout-container .main-content.no-shell .insight-grid {
+  border-bottom: 0 !important;
+}
+#app .layout-container .main-content.no-shell .insight-grid > .panel {
+  border-bottom: 0 !important;
+}
+
+/* AI 助手页（豆包式对话布局）：侧边栏与对话区之间的竖向分隔线是布局的一部分，
+   不按"去外壳"规则削掉 */
+#app .layout-container .main-content.no-shell .conversation-panel {
+  border-right: 1px solid var(--ai-border) !important;
+}
+
+/* 任务视图（sheet-page）："添加条件"筛选行不画底线——
+   它上方紧贴着工具行，分隔线已由工具行承担，这里再画一条显得重复 */
+#app .layout-container .main-content.no-shell .sheet-page .filter-bar {
+  border-bottom: 0 !important;
+}
+
+/* 台账页 hero（逾期/考核）：下方不画横线——hero 与统计卡之间是大留白，线悬在空白上 */
+#app .layout-container .main-content.no-shell .ledger-hero {
+  border-bottom: 0 !important;
+}
+
+/* 逾期台账排行榜（ledger-rank）：两栏面板的底线合并为整行一条贯穿横线，
+   卡自身不再各画底线（首页同款） */
+#app .layout-container .main-content.no-shell .ledger-rank {
+  border-bottom: 1px solid var(--oa-border) !important;
+}
+#app .layout-container .main-content.no-shell .ledger-rank > .el-col > .panel {
+  border-bottom: 0 !important;
+}
+/* 台账页排行榜右栏（部门对比/部门加权天数）内容紧贴面板左缘，
+   往右让出 16px 与分隔竖线拉开距离（逾期/考核两页通用） */
+#app .layout-container .main-content.no-shell .ledger-rank > .el-col + .el-col > .panel {
+  padding-left: 16px !important;
+}
+
+/* 逾期台账统计带（overdue-stats，lg 下 4 列/排、共两排）：
+   两排之间补一条贯穿横线（画在第二排各列伪元素上，向两侧延伸 8px 正好相接）；
+   每排行首不再画竖线——行首竖线贴着内容区左缘很突兀（同经营看板 dash-stats）。
+   只在 4 列布局（lg 起）生效，窄屏换行节奏不同，还原默认竖线 */
+@media (min-width: 1200px) {
+  #app .layout-container .main-content.no-shell .overdue-stats > .el-col:nth-child(4n + 1)::after {
+    display: none !important;
+  }
+  #app .layout-container .main-content.no-shell .overdue-stats > .el-col:nth-child(n + 5)::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    right: -8px;
+    top: -8px;
+    height: 1px;
+    background: var(--oa-border);
+    pointer-events: none;
+  }
+}
+
+/* 考核台账统计带（perf-stats，lg 下 3 列/排、共两排）：线条设计与逾期台账一致——
+   两排之间一条贯穿横线，行首（第 1、4 张卡）不画竖线 */
+@media (min-width: 1200px) {
+  #app .layout-container .main-content.no-shell .perf-stats > .el-col:nth-child(3n + 1)::after {
+    display: none !important;
+  }
+  #app .layout-container .main-content.no-shell .perf-stats > .el-col:nth-child(n + 4)::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    right: -8px;
+    top: -8px;
+    height: 1px;
+    background: var(--oa-border);
+    pointer-events: none;
+  }
+}
+
+/* 一排指标卡的线条，照首页统计带：上下各一条横线，格子之间一条竖线连到线，
+   内容距竖线 24px，首尾贴到页面脊线 */
+#app .layout-container .main-content.no-shell :is(.metric-grid, .metrics-grid, .stats-row, .hero-stats) {
+  border-top: 1px solid var(--oa-border) !important;
+  border-bottom: 1px solid var(--oa-border) !important;
+  column-gap: 0 !important;
+  row-gap: 0 !important;
+}
+#app .layout-container .main-content.no-shell :is(.metric-grid, .metrics-grid, .stats-row, .hero-stats) > * {
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+}
+/* 竖线用伪元素画，底部留 28px 空隙，不接到下面的横线（与首页一致） */
+#app .layout-container .main-content.no-shell :is(.metric-grid, .metrics-grid, .stats-row, .hero-stats) > * + * {
+  position: relative;
+  border-left: 0 !important;
+}
+#app .layout-container .main-content.no-shell :is(.metric-grid, .metrics-grid, .stats-row, .hero-stats) > * + *::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 28px;
+  width: 1px;
+  background: var(--oa-border);
+  pointer-events: none;
+}
+#app .layout-container .main-content.no-shell :is(.metric-grid, .metrics-grid, .stats-row, .hero-stats) > *:nth-child(4n + 1) {
+  border-left: 0 !important;
+  padding-left: 0 !important;
+}
+#app .layout-container .main-content.no-shell :is(.metric-grid, .metrics-grid, .stats-row, .hero-stats) > *:last-child {
+  padding-right: 0 !important;
+}
+
+/* el-row + el-col 形式的统计带（流程中心、研发各页） */
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .stat-card) {
+  border-top: 1px solid var(--oa-border) !important;
+  border-bottom: 1px solid var(--oa-border) !important;
+}
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .stat-card) > .el-col + .el-col {
+  position: relative;
+  border-left: 0 !important;
+}
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .stat-card) > .el-col + .el-col::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 28px;
+  width: 1px;
+  background: var(--oa-border);
+  pointer-events: none;
+}
+
+/* 经营看板的 12 卡统计带（lg 下 6 列/排、共两排）：
+   两排之间补一条贯穿横线（画在第二排各列伪元素上，向两侧延伸 6px 正好相接，
+   两端不超出内容区）；每排行首不再画竖线——行首竖线贴着内容区左缘很突兀，
+   行尾本就没有竖线 */
+#app .layout-container .main-content.no-shell .dash-stats > .el-col:nth-child(6n + 1)::after {
+  display: none !important;
+}
+#app .layout-container .main-content.no-shell .dash-stats > .el-col:nth-child(n + 7)::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: -6px;
+  height: 1px;
+  background: var(--oa-border);
+  pointer-events: none;
+}
+
+/* 页面末尾的收尾横线去掉：最后一个可见板块的底线悬在大片空白上方，看着像没画完；
+   中间板块的底线（板块分隔线）保留。判定方式不能只用 :last-child——
+   很多页面根的最后子元素是隐藏的弹窗遮罩（.el-overlay），
+   所以这里取"后面只剩 .el-overlay 兄弟"的最后一个内容板块 */
+#app .layout-container .main-content.no-shell > * > :not(.el-overlay):not(:has(~ :not(.el-overlay))) {
+  border-bottom: 0 !important;
+}
+
+/* 并排 el-card 的行（经营看板等）：各卡的底线合并为整行一条贯穿横线。
+   线画在 el-col 上——列与列之间没有间隙，相邻列的线天然连成一条；
+   卡片 flex:1 撑满列高，让两栏的卡底与横线对齐 */
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .el-card) > .el-col {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--oa-border) !important;
+}
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .el-card) > .el-col > .el-card {
+  flex: 1;
+  border-bottom: 0 !important;
+  /* el-card 默认 overflow: hidden，会把 header 伪元素伸进栏间隙的部分裁掉，
+     导致"合并成一条"的标题横线在中间缺 12px；去卡片后无圆角，放开裁剪 */
+  overflow: visible !important;
+}
+
+/* 并排 el-card 行的标题线合并 + 栏间竖线（经营看板等）：
+   各卡 header 的底线合并为整行一条——线画在 header 伪元素上，
+   向两侧各延伸 6px（gutter 12 的一半），相邻卡的线正好相接，两端不超出内容区 */
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .el-card) > .el-col > .el-card > .el-card__header {
+  position: relative;
+  border-bottom: 0 !important;
+}
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .el-card) > .el-col > .el-card > .el-card__header::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: 0;
+  height: 1px;
+  background: var(--oa-border);
+  pointer-events: none;
+}
+/* 两栏图表之间的竖向分隔线：仿首页——顶端藏进标题横线之下 2px（55px，
+   header 高 57px），避免亚像素舍入让竖线冒出横线；底部留 28px 不接到底线 */
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .el-card) > .el-col + .el-col {
+  position: relative;
+}
+#app .layout-container .main-content.no-shell .el-row:has(> .el-col > .el-card) > .el-col + .el-col::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 55px;
+  bottom: 28px;
+  width: 1px;
+  background: var(--oa-border);
+  pointer-events: none;
+}
+
+.login-bg {
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

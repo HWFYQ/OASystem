@@ -1,0 +1,96 @@
+server:
+  port: 8090
+  servlet:
+    context-path: /ai
+
+spring:
+  application:
+    name: oa-cloud-ai
+  ai:
+    # 全部关闭 Spring AI 的自动装配：本项目的 API Key / 模型 / 地址由管理员保存在数据库
+    # （aoa_system_setting 的 ai.*），运行时从库里读取后手动构建 ChatModel。
+    # 若保留自动装配，它会因 yml 中没有 spring.ai.openai.api-key 而直接让服务启动失败。
+    model:
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    mcp:
+      server:
+        # MCP Server 端点（受 context-path /ai 影响，实际地址为 /ai/sse 与 /ai/mcp/message）。
+        # 传输为 SSE：Spring AI 1.0.x 只支持它；Streamable HTTP 要 1.1.x，
+        # 而 1.1.x 要求 Boot 3.4+，本项目是 Boot 3.2，故不升级。
+        # 与 oa.ai.mcp.enabled 绑同一个开关：关闭时端点不挂载、工具不注册，双保险。
+        enabled: ${OA_AI_MCP_ENABLED:false}
+        name: oa-cloud-ai-mcp
+        version: 1.0.0
+        sse-endpoint: /sse
+        sse-message-endpoint: /mcp/message
+        # SSE 握手时服务端会把消息通道地址告知客户端。不配 base-url 时下发的是相对路径
+        # /mcp/message，客户端会按主机根路径解析成 http://host/mcp/message，
+        # 丢掉 context-path /ai 导致 POST 404。这里下发完整绝对地址。
+        # 换机器/内网访问时改成客户端可达的地址（如 http://192.168.x.x:8090/ai）。
+        base-url: ${OA_AI_MCP_BASE_URL:http://127.0.0.1:8090/ai}
+        # 工具要串行回调 rdm/system 服务，20s 默认超时对经营报表类查询偏紧
+        request-timeout: 60s
+        instructions: OA 系统只读数据（待办流程、考勤、公告、任务、研发项目成本/毛利/预警）。所有工具只读，以配置的只读账号身份查询。
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/oasys?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      validation-query: SELECT 1
+      test-while-idle: true
+      # AI 服务线程常在等大模型流式返回，池里连接容易长时间闲置后被杀掉；
+      # test-while-idle 只在空闲超过检测周期时才校验，借出刚死不久的连接仍会报
+      # Communications link failure，因此借用时也强制校验一次，坏连接绝不交给业务
+      test-on-borrow: true
+      keep-alive: true
+      time-between-eviction-runs-millis: 30000
+      min-evictable-idle-time-millis: 60000
+
+oa:
+  service:
+    # OA 工具箱回调各业务服务的内部地址（含 context-path）。
+    # 单机开发各服务端口固定；集群部署时改为网关地址即可。
+    process-url: ${OA_PROCESS_URL:http://localhost:8083/process}
+    attendance-url: ${OA_ATTENDANCE_URL:http://localhost:8082/attendance}
+    notice-url: ${OA_NOTICE_URL:http://localhost:8085/notice}
+    task-url: ${OA_TASK_URL:http://localhost:8084/task}
+  ai:
+    # 是否启用 OA 工具箱（Function Calling）。关闭后退回纯对话，不影响原有问答能力。
+    tools-enabled: ${OA_AI_TOOLS_ENABLED:true}
+    # 工具返回的最大条数：工具结果会拼进提示词，条数过多会挤占上下文
+    tool-max-rows: ${OA_AI_TOOL_MAX_ROWS:10}
+    # AI 主模型（文本对话 / 工具调用 / 智能体）兜底配置。
+    # 实际以数据库 aoa_system_setting 的 ai.* 为准；数据库没配时才用这里。
+    # 默认指向智谱 GLM（OpenAI 兼容），文本对话/工具调用用 glm-4-flash。
+    model:
+      api-key: ${GLM_API_KEY:}
+      base-url: ${GLM_BASE_URL:https://open.bigmodel.cn/api/paas/v4}
+      model: ${GLM_MODEL:glm-4-flash}
+      temperature: ${GLM_TEMPERATURE:0.3}
+      max-tokens: ${GLM_MAX_TOKENS:2048}
+    mcp:
+      # MCP Server：把 OA 只读能力以 MCP 协议暴露给外部客户端（Claude Desktop / Cursor 等）。
+      # 默认关闭，不接外部客户端时端点不挂载、工具不注册，对现有功能零影响。
+      # 需要对接时设 OA_AI_MCP_ENABLED=true 并重启。
+      enabled: ${OA_AI_MCP_ENABLED:false}
+      # MCP 是服务间协议、没有登录态，这里指定以哪个用户身份执行工具调用。
+      # 工具只读、数据范围受该账号权限约束；建议换成专门的只读账号，不要用管理员。
+      user-id: ${OA_AI_MCP_USER_ID:1}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

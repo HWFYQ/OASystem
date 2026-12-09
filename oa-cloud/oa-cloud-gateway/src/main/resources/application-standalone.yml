@@ -1,0 +1,131 @@
+# ============================================
+# Standalone 单节点运行模式 (无需 Nacos)
+# 直接通过 Gateway 8080 访问各服务 (固定端口转发)
+# ============================================
+server:
+  port: 8080
+
+spring:
+  application:
+    name: oa-cloud-gateway
+  cloud:
+    nacos:
+      discovery:
+        enabled: false            # 禁用 Nacos 服务发现
+      config:
+        enabled: false            # 禁用 Nacos 配置中心
+    gateway:
+      discovery:
+        locator:
+          enabled: false          # 关闭从注册中心动态路由
+
+      # 全局跨域 (与原配置一致)
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-headers: "*"
+            allowed-methods: "*"
+            allow-credentials: true
+            exposed-headers:
+              - "Authorization"
+              - "Content-Disposition"
+
+      # ===========================
+      # 固定端口路由 (不依赖 lb://)
+      # ===========================
+      routes:
+        - id: oa-cloud-system
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/system/**
+          filters:
+            - RewritePath=/api/system/(?<remaining>.*), /system/api/system/$\{remaining}
+
+        - id: oa-cloud-salary
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/salary/**
+          filters:
+            - RewritePath=/api/salary/(?<remaining>.*), /system/api/salary/$\{remaining}
+
+        - id: oa-cloud-attendance
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/attendance/**
+          filters:
+            - RewritePath=/api/attendance/(?<remaining>.*), /attendance/api/attendance/$\{remaining}
+
+        - id: oa-cloud-process
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/process/**
+          filters:
+            - RewritePath=/api/process/(?<remaining>.*), /process/api/${remaining}
+
+        - id: oa-cloud-task
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/task,/api/task/**
+          filters:
+            # TaskController 的映射为 /api/task，任务服务 context-path 为 /task。
+            - RewritePath=/api/task/?(?<remaining>.*), /task/api/task/$\{remaining}
+
+        - id: oa-cloud-notice
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/notice/**
+          filters:
+            - RewritePath=/api/notice/(?<remaining>.*), /notice/api/${remaining}
+
+        - id: oa-cloud-file
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/file/**
+          filters:
+            - RewritePath=/api/file/(?<remaining>.*), /file/api/${remaining}
+
+        - id: oa-cloud-mail
+          uri: http://localhost:8087
+          predicates:
+            - Path=/api/mail/**
+          filters:
+            - RewritePath=/api/mail/(?<remaining>.*), /mail/api/${remaining}
+
+        - id: oa-cloud-discuss
+          uri: http://localhost:8088
+          predicates:
+            - Path=/api/discuss/**
+          filters:
+            - RewritePath=/api/discuss/(?<remaining>.*), /discuss/api/${remaining}
+
+        - id: oa-cloud-address
+          uri: http://localhost:8089
+          predicates:
+            - Path=/api/address/**
+          filters:
+            # AddressController 的映射为 /api/address；根路径用于新增联系人。
+            - RewritePath=/api/address(?<remaining>/?.*), /address/api/address$\{remaining}
+
+        - id: oa-cloud-ai
+          uri: http://localhost:8090
+          predicates:
+            - Path=/api/ai,/api/ai/**
+          filters:
+            - RewritePath=/api/ai/?(?<remaining>.*), /ai/api/ai/$\{remaining}
+
+        - id: oa-cloud-screen
+          uri: http://localhost:8092
+          predicates:
+            - Path=/api/screen,/api/screen/**
+          filters:
+            - RewritePath=/api/screen/?(?<remaining>.*), /screen/api/screen/$\{remaining}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always

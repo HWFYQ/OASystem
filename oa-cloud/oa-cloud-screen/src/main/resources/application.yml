@@ -1,0 +1,41 @@
+server:
+  port: 8092
+  servlet:
+    context-path: /screen
+
+spring:
+  application:
+    name: oa-cloud-screen
+  mvc:
+    # 大屏 /stream 走轮询，不要异步超时
+    async:
+      request-timeout: 60000
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/oasys?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      test-while-idle: true
+      validation-query: SELECT 1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+oa:
+  jwt:
+    secret: oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+    expire: 86400000
+  screen:
+    # 聚合结果缓存时长（秒）。大屏数据是统计快照，短时间内重复查询没必要每次都扫表。
+    cache-seconds: ${OA_SCREEN_CACHE_SECONDS:30}
+    # /stream 返回的实时流水条数
+    stream-limit: ${OA_SCREEN_STREAM_LIMIT:20}

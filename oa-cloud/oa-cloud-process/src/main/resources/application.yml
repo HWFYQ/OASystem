@@ -1,0 +1,109 @@
+server:
+  port: 8083
+  servlet:
+    context-path: /process
+
+spring:
+  application:
+    name: oa-cloud-process
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+    # 本服务没开 Nacos，但要 Feign 调 AI / 邮件 / 通知服务做「Agent 自动催办」。
+    # 用 SimpleDiscoveryClient 把服务名直接映射到固定地址，单机开发够用，不用起 Nacos。
+    discovery:
+      client:
+        simple:
+          instances:
+            oa-cloud-ai:
+              - uri: ${OA_AI_URL:http://localhost:8090}
+            oa-cloud-mail:
+              - uri: ${OA_MAIL_URL:http://localhost:8087}
+            # 催办提醒走通知中心（定向通知），必须在这里登记地址，否则 Feign 找不到实例
+            oa-cloud-notice:
+              - uri: ${OA_NOTICE_URL:http://localhost:8085}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/oasys?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      test-while-idle: true
+      validation-query: SELECT 1
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+
+# MyBatis Plus
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.oacloud.process.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      table-prefix: aoa_
+
+# Knife4j / OpenAPI
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'process'
+      display-name: '流程审批服务接口'
+      paths-to-match: '/**'
+      packages-to-scan: com.oacloud.process.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# 自定义配置
+oa:
+  jwt:
+    secret: oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+    expire: 86400000
+  file:
+    root-path: ./data/files
+    img-path: ./data/images
+    attachment-path: ./data/attachments
+  # 第 4 期 · Agent 自动催办：定时扫描超时未审批的任务，AI 生成催办语后自动催办并站内信通知
+  # 提示：阈值已可在「系统管理 → 自动化规则」界面配置（规则：流程超时自动催办）。
+  # 两套机制互斥使用：推荐只启用自动化规则，这里的 enabled 保持 false，避免重复催办。
+  process:
+    urge:
+      # 总开关，默认关闭（避免一启动就给全公司发催办）
+      enabled: ${OA_PROCESS_URGE_ENABLED:false}
+      # 判定超时的小时数。任务配了 timeout_at 就以它为准，没配就用 create_time + 这个阈值
+      threshold-hours: ${OA_PROCESS_URGE_THRESHOLD_HOURS:24}
+      # 同一个审批人的同一条任务，多久内不重复催办
+      cooldown-hours: ${OA_PROCESS_URGE_COOLDOWN_HOURS:24}
+      # 扫描间隔（毫秒），默认 1 小时
+      fixed-delay-ms: ${OA_PROCESS_URGE_DELAY_MS:3600000}
+      # 是否发送站内信通知（AI 生成失败会自动降级为模板文本）
+      notify: ${OA_PROCESS_URGE_NOTIFY:true}
+      # 以哪个用户身份调用 AI 生成接口（仅用于审计归属，不影响催办记录里的发起人）
+      system-user-id: ${OA_PROCESS_URGE_SYSTEM_USER_ID:1}

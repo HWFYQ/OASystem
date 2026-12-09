@@ -1,0 +1,875 @@
+/* 研发项目管理（rdm）深色主题适配
+   ------------------------------------------------------------------
+   只作用于 dark / midnight / glass 三个深色主题：light 主题不会命中这里任何一条规则。
+   面板、边框、文字统一取 --oa-* token，三个主题各自呈现自己的底色；
+   只有「链接 / 强调色 / 语义胶囊」按主题分别给一组值，避免一套颜色套所有主题。
+
+   rdm 下 19 个页面都是 <style scoped> 且各自写死浅色，所以这里用全局覆盖；
+   scoped 选择器只给元素加了 [data-v-xxx] 属性，不影响这里命中。 */
+
+/* 卡片 / 面板 / 输入区 */
+@mixin rdm-surfaces {
+  .card,
+  .ledger-card,
+  .detail-tabs,
+  .surface,
+  .chart-card,
+  .list-card,
+  .metric-card,
+  .metric-item,
+  .clo-card,
+  .sprint-card,
+  .note-box,
+  .board-cards .board-card {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+  }
+
+  .card,
+  .ledger-card,
+  .detail-tabs,
+  .surface,
+  .chart-card,
+  .list-card,
+  .metric-card {
+    box-shadow: none !important;
+  }
+
+  /* 看板：列底比卡面暗一级，卡片之间靠边框区分 */
+  .board-col,
+  .clo-summary,
+  .cmp-item,
+  .health-box,
+  .bug-stat,
+  .rich-text,
+  .code-view {
+    background: var(--oa-surface-muted) !important;
+    border-color: var(--oa-border) !important;
+  }
+
+  .board-card {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+  }
+  .board-card:hover,
+  .clo-card:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .35) !important; }
+
+  /* 进度条 / 链路条 / 甘特网格 */
+  .chain-bar,
+  .progress-track { background: var(--oa-border) !important; }
+  .gantt-track { background: repeating-linear-gradient(90deg, var(--oa-border) 0 1px, transparent 1px 100%) !important; }
+  .gantt-axis,
+  .gantt-row,
+  .cmt-item,
+  .iter-ops,
+  .detail-head,
+  .body-side,
+  .wbs-table td.el-table__cell,
+  .wbs-table th.el-table__cell { border-color: var(--oa-border) !important; }
+
+  .ring i { background: var(--oa-surface) !important; }
+  .rdm-page:fullscreen { background: var(--oa-bg) !important; }
+}
+
+/* 文本层级 */
+@mixin rdm-text {
+  .card-title,
+  .ledger-title,
+  .detail-title,
+  .detail-head .title,
+  .wbs-title,
+  .block-title,
+  .side-title,
+  .board-head h1,
+  .card-head h2,
+  .section-heading h2,
+  .board-col-head,
+  .bc-title,
+  .clo-title,
+  .cmp-title,
+  .cs-num,
+  .chain-val,
+  .cmt-name,
+  .bs-num,
+  .stat-value,
+  .rdm-kpi-value,
+  .metric-main strong,
+  .metric-card strong,
+  .board-card .num,
+  .row-head b,
+  .burn-foot b,
+  .wbs-stage,
+  .sprint-head b { color: var(--oa-text) !important; }
+
+  .wbs-name,
+  .criteria,
+  .prop,
+  .cmt-body,
+  .tl-comment,
+  .plan-meta,
+  .bc-foot,
+  .clo-foot,
+  .row-head span:not(.tag),
+  .progress-line em,
+  .metric-card small,
+  .rich-text,
+  .code-view,
+  .rt-body { color: var(--oa-text) !important; }
+
+  .hint,
+  .cfg-tip,
+  .tab-tip,
+  .muted,
+  .bc-code,
+  .head-total,
+  .cs-label,
+  .clo-code,
+  .cmp-field,
+  .cmp-old,
+  .cmp-arrow,
+  .cv-total,
+  .metric-title,
+  .metric-note,
+  .caption,
+  .row-desc,
+  .kicker,
+  .opt-dept,
+  .stat-label,
+  .stat-sub,
+  .prop span,
+  .bs-label,
+  .hb-level,
+  .chain-label,
+  .gantt-axis .tick,
+  .sprint-meta,
+  .burn-foot,
+  .ft-icon,
+  .board-empty,
+  .head-left .code,
+  .head-left .proj,
+  .tl-diff .field { color: var(--oa-muted) !important; }
+
+  .metric-dot { box-shadow: 0 0 0 3px rgba(255, 255, 255, .06); }
+}
+
+/* 语义胶囊 / 优先级 / 对比块：三个深色主题共用深色调，不再用浅色底 */
+@mixin rdm-badges {
+  .prio,
+  .tag {
+    background: rgba(255, 255, 255, .08) !important;
+    color: var(--oa-muted) !important;
+  }
+  .p-high,
+  .cmp-added { background: rgba(244, 107, 107, .18) !important; color: #f394b1 !important; border-color: rgba(244, 107, 107, .32) !important; }
+  .p-medium { background: rgba(230, 162, 60, .16) !important; color: #f0bf79 !important; }
+  .p-low,
+  .cmp-removed { background: rgba(144, 147, 153, .18) !important; color: #c2cad6 !important; border-color: rgba(144, 147, 153, .3) !important; }
+
+  .tag-active,
+  .tag-released { background: rgba(34, 160, 107, .2) !important; color: #8de2ca !important; }
+  .tag-done { background: rgba(47, 125, 225, .22) !important; color: #a9ccff !important; }
+  .tag-rollback,
+  .tag-blocker { background: rgba(197, 59, 70, .22) !important; color: #ffb0cb !important; }
+
+  /* 甘特条本身是数据色，文字改深色以免压在浅条上看不清 */
+  .gantt-pct { color: #0b1a2e !important; }
+  .gantt-bar { border: 1px solid rgba(255, 255, 255, .16); }
+}
+
+@mixin rdm-links($link: #8db8ff, $code-add: #6ddba0, $code-del: #ff9aae) {
+  .sha,
+  .tree-bar a,
+  .dir-name,
+  .wbs-req { color: $link !important; }
+  .add { color: $code-add !important; }
+  .del { color: $code-del !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/* dark：中性深灰，蓝色点缀                                            */
+/* ------------------------------------------------------------------ */
+:root[data-theme='dark'] {
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) {
+    @include rdm-surfaces;
+    @include rdm-text;
+    @include rdm-badges;
+    @include rdm-links(#8db8ff, #6ddba0, #ff9aae);
+  }
+  :is(.req-detail, .rt) {
+    @include rdm-surfaces;
+    @include rdm-text;
+    @include rdm-badges;
+    @include rdm-links(#8db8ff, #6ddba0, #ff9aae);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* midnight：深蓝，亮蓝点缀                                            */
+/* ------------------------------------------------------------------ */
+:root[data-theme='midnight'] {
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) {
+    @include rdm-surfaces;
+    @include rdm-text;
+    @include rdm-badges;
+    @include rdm-links(#8db8ff, #6ddba0, #ff9aae);
+  }
+  :is(.req-detail, .rt) {
+    @include rdm-surfaces;
+    @include rdm-text;
+    @include rdm-badges;
+    @include rdm-links(#8db8ff, #6ddba0, #ff9aae);
+  }
+  /* 台账/明细表格表头跟随午夜蓝，避免残留浅灰表头 */
+  .layout-container .rdm-page th.el-table__cell {
+    background: var(--oa-surface-muted) !important;
+    color: var(--oa-text) !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* glass：半透明暗玻璃，暖橙点缀                                        */
+/* ------------------------------------------------------------------ */
+:root[data-theme='glass'] {
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) {
+    @include rdm-surfaces;
+    @include rdm-text;
+    @include rdm-badges;
+    @include rdm-links(#ffd1ae, #b8df9e, #f0a6ad);
+  }
+  :is(.req-detail, .rt) {
+    @include rdm-surfaces;
+    @include rdm-text;
+    @include rdm-badges;
+    @include rdm-links(#ffd1ae, #b8df9e, #f0a6ad);
+  }
+  .layout-container .rdm-page .card,
+  .layout-container .rdm-page .ledger-card,
+  .layout-container .dev-board .surface {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24) !important;
+    backdrop-filter: var(--oa-backdrop);
+    -webkit-backdrop-filter: var(--oa-backdrop);
+  }
+}
+
+/* 提示条：el-alert 的 is-light 底色由 Element Plus 写死为浅色系，深色下单独换 */
+:root:is([data-theme='dark'], [data-theme='midnight'], [data-theme='glass']) {
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--warning.is-light {
+    background: #33281f !important;
+    border: 1px solid #7a5a34 !important;
+  }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--warning .el-alert__title,
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--warning .el-alert__description { color: #f5d8a6 !important; }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--warning .el-alert__icon { color: #e6a95c !important; }
+
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--error.is-light {
+    background: rgba(197, 59, 70, .18) !important;
+    border: 1px solid rgba(197, 59, 70, .34) !important;
+  }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--error .el-alert__title { color: #ffb0cb !important; }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--error .el-alert__icon { color: #f394b1 !important; }
+
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--success.is-light {
+    background: rgba(34, 160, 107, .16) !important;
+    border: 1px solid rgba(34, 160, 107, .32) !important;
+  }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--success .el-alert__title { color: #8de2ca !important; }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--success .el-alert__icon { color: #55c7ad !important; }
+
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--info.is-light {
+    background: rgba(255, 255, 255, .06) !important;
+    border: 1px solid var(--oa-border) !important;
+  }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--info .el-alert__title,
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-alert--info .el-alert__icon { color: var(--oa-muted) !important; }
+}
+
+/* 完工口径开关条（项目详情）：白底换面板底 */
+:root:is([data-theme='dark'], [data-theme='midnight'], [data-theme='glass']) {
+  .layout-container .rdm-page .need-dlv-bar {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+  }
+  .layout-container .rdm-page .ndb-label { color: var(--oa-text) !important; }
+  .layout-container .rdm-page .ndb-tip { color: var(--oa-muted) !important; }
+}
+
+/* 任务关联抽屉（任务看板）：需求来源 / 关联缺陷 / 产出物 / 所属阶段。
+   抽屉会 teleport 到 body，脱离 .layout-container，按类名命中（同 pd- / hd- 系列） */
+:root:is([data-theme='dark'], [data-theme='midnight'], [data-theme='glass']) {
+  :is(.el-drawer, .el-dialog) {
+    .rel-title,
+    .rel-name { color: var(--oa-text) !important; }
+    .rel-code,
+    .rel-meta,
+    .rel-empty,
+    .rel-tip,
+    .rel-loading { color: var(--oa-muted) !important; }
+    .rel-warn { color: #f0bf79 !important; }
+    .rel-sec { border-top-color: var(--oa-border) !important; }
+
+    /* 进度构成三宫格（与 hd-stat 同一套深色口径） */
+    .pg-item {
+      background: var(--oa-surface-muted) !important;
+      border-color: var(--oa-border) !important;
+    }
+    .pg-item em { color: var(--oa-text) !important; }
+    .pg-item span { color: var(--oa-muted) !important; }
+    .pg-item.is-warn { border-color: rgba(197, 59, 70, .45) !important; }
+    .pg-item.is-warn em { color: #ffb0cb !important; }
+  }
+}
+
+/* 深色主题共用的表格细节：表头、行悬停、空态 */
+:root:is([data-theme='dark'], [data-theme='midnight'], [data-theme='glass']) {
+  /* 禁用态主按钮：午夜蓝/玻璃主题里 --el-color-primary-light-5 是浅色，压在深色页面上很跳 */
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-button--primary.is-disabled,
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-button--primary.is-disabled:hover {
+    background: color-mix(in srgb, var(--oa-primary) 28%, transparent) !important;
+    border-color: color-mix(in srgb, var(--oa-primary) 34%, transparent) !important;
+    color: color-mix(in srgb, var(--oa-text) 62%, transparent) !important;
+  }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) th.el-table__cell {
+    background: var(--oa-surface-muted) !important;
+    color: var(--oa-text) !important;
+  }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-table__row:hover > td.el-table__cell {
+    background: var(--oa-hover) !important;
+  }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-table,
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-table tr,
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-table td.el-table__cell {
+    background: transparent;
+    border-color: var(--oa-border) !important;
+  }
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) .el-table__empty-text { color: var(--oa-muted) !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/* midnight 补漏：上面几个 mixin 没盖到的、页面里写死的浅色              */
+/*   - 统计卡（研发看板 / 测试管理）：白底 + #1d2b4d 深色数字           */
+/*   - 迷你图表：写死的 #e8eef8 轨道、#223154 数字、#33415e 指针        */
+/*   - 迭代管理驾驶舱 / 迭代卡 / 燃尽图                                 */
+/*   - 需求闭环健康分圆环、看板列头计数                                 */
+/*   - 项目详情、立项配置等残留白底块                                   */
+/* 只命中 midnight：dark / glass / light 完全不受影响。                 */
+/* ------------------------------------------------------------------ */
+:root[data-theme='midnight'] {
+  .layout-container :is(.rdm-page, .dev-board, .alert-page, .cockpit, .commission-page,
+    .perf-page, .cost-page, .rate-page, .recv-page, .settle-page) {
+    /* ===== 统计卡（研发看板 / 测试管理） ===== */
+    .stat-card {
+      background: var(--oa-surface) !important;
+      border-color: var(--oa-border) !important;
+      box-shadow: none !important;
+    }
+    .stat-card:hover {
+      border-color: color-mix(in srgb, var(--oa-primary) 55%, var(--oa-border)) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .35) !important;
+    }
+    /* 图标底片原本是 color-mix(tone 13%, #fff)，深色下换成半透明色调 */
+    .stat-icon { background: color-mix(in srgb, var(--tone) 22%, transparent) !important; }
+    .info .num { color: var(--oa-text) !important; }
+    .info .title,
+    .info .note { color: var(--oa-muted) !important; }
+    .progress-line em { color: var(--oa-muted) !important; }
+    .row { border-color: var(--oa-border) !important; }
+
+    /* ===== 迷你图表：浅色轨道 / 深色数字 ===== */
+    .mini-ring .track { stroke: var(--oa-border) !important; }
+    .mini-ring .percent { color: var(--oa-text) !important; }
+    .mini-ring .percent i { color: var(--oa-muted) !important; }
+    .mini-bars .bar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16) !important; }
+    .runner .rail,
+    .runner .mark.end { background: var(--oa-border) !important; }
+    .dial .track { stroke: var(--oa-border) !important; }
+    .dial .needle line { stroke: var(--oa-text) !important; }
+    .dial .hub { fill: var(--oa-muted) !important; }
+    .dial .pct { color: var(--oa-text) !important; }
+    .dial .pct i { color: var(--oa-muted) !important; }
+    .ripple.idle .core { background: var(--oa-border) !important; box-shadow: none !important; }
+
+    /* ===== 迭代管理：驾驶舱横幅与迭代卡片 ===== */
+    .cockpit,
+    .iter-card {
+      background: var(--oa-surface) !important;
+      border-color: var(--oa-border) !important;
+      box-shadow: none !important;
+    }
+    .iter-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .35) !important; }
+    .ck-title b,
+    .ck-countdown b,
+    .ck-stat b,
+    .it-name,
+    .it-stats b,
+    .it-bar-note,
+    .req-title,
+    .cs-line b { color: var(--oa-text) !important; }
+    .ck-stat b em,
+    .it-stats b em { color: var(--oa-muted) !important; }
+    .ck-goal,
+    .it-goal { color: var(--oa-text) !important; }
+    .ck-project,
+    .ck-time-note,
+    .ck-meta,
+    .it-meta,
+    .req-task,
+    .req-code { color: var(--oa-muted) !important; }
+    .time-bar,
+    .it-bar { background: var(--oa-border) !important; }
+    .burn,
+    .req-row,
+    .cs-item { border-color: var(--oa-border) !important; }
+    .close-summary {
+      background: var(--oa-surface-muted) !important;
+      border-color: var(--oa-border) !important;
+    }
+    /* 燃尽图理想线是内联 stroke，用 CSS 覆盖 */
+    .burn-svg line { stroke: var(--oa-muted) !important; }
+    .lg-ideal { background: var(--oa-muted) !important; }
+
+    /* ===== 需求闭环：健康分圆环、列头计数 ===== */
+    .clo-score b { color: var(--oa-text) !important; }
+    .clo-score .score-ring {
+      background: conic-gradient(currentColor calc(var(--p) * 1%), var(--oa-border) 0) !important;
+    }
+    .col-count { background: rgba(255, 255, 255, .08) !important; color: var(--oa-muted) !important; }
+    .pill-info { background: rgba(255, 255, 255, .08) !important; color: var(--oa-muted) !important; }
+
+    /* ===== 项目详情 / 立项配置：残留白底块 ===== */
+    .lc-panel,
+    .lc-gate,
+    .outgoing-document {
+      background: var(--oa-surface) !important;
+      border-color: var(--oa-border) !important;
+    }
+    .lc-node {
+      background: var(--oa-surface-muted) !important;
+      border-color: var(--oa-border) !important;
+    }
+    .wbs-table .el-table__row:hover > td.el-table__cell { background: var(--oa-hover) !important; }
+    .rt-body { background: var(--oa-surface) !important; }
+
+    /* ===== 项目详情：内层页签、挂起卡、文字与状态标签 =====
+       底片只覆盖 lc-panel/lc-gate/lc-node 是不够的：
+       页面里 #303133 的标题、#fef0f0 这类浅色标签底、以及 detail-tabs 的白底，
+       在深色下一律是亮块，必须一并处理。 */
+    .detail-tabs {
+      background: var(--oa-surface) !important;
+      border-color: var(--oa-border) !important;
+    }
+    .suspend-card {
+      background: color-mix(in srgb, #e6a23c 13%, var(--oa-surface)) !important;
+      border-color: color-mix(in srgb, #e6a23c 42%, var(--oa-border)) !important;
+    }
+    .suspend-title { color: #f0b366 !important; }
+
+    /* 层级标题：原本一律 #303133，深底下等于看不见 */
+    .detail-title,
+    .wbs-title,
+    .wbs-stage,
+    .block-title,
+    .lc-title,
+    .lc-name,
+    .lc-obj-title,
+    .lc-obj-name,
+    .lc-gate-name,
+    .lc-detail-title,
+    .lc-sub-title { color: var(--oa-text) !important; }
+
+    /* 次要说明文字 */
+    .suspend-tip,
+    .tab-tip,
+    .lc-tip,
+    .lc-sub,
+    .lc-obj-meta,
+    .lc-obj-count,
+    .lc-evidence,
+    .lc-empty,
+    .lc-obj-empty,
+    .lc-none,
+    .lc-file,
+    .lc-sub-tip,
+    .board-card .lbl,
+    .sprint-meta { color: var(--oa-muted) !important; }
+
+    /* 状态标签：浅底换成半透明色调，文字提亮一档 */
+    .lc-tag-pass {
+      color: #7ee0a6 !important;
+      background: rgba(103, 194, 58, .16) !important;
+      border-color: rgba(103, 194, 58, .38) !important;
+    }
+    .lc-tag-doing {
+      color: #8ec5ff !important;
+      background: rgba(64, 158, 255, .16) !important;
+      border-color: rgba(64, 158, 255, .38) !important;
+    }
+    .lc-tag-block {
+      color: #ffb3b3 !important;
+      background: rgba(245, 108, 108, .16) !important;
+      border-color: rgba(245, 108, 108, .38) !important;
+    }
+    .lc-tag-warn {
+      color: #f5c374 !important;
+      background: rgba(230, 162, 60, .16) !important;
+      border-color: rgba(230, 162, 60, .38) !important;
+    }
+    .lc-tag-todo,
+    .lc-tag-na,
+    .lc-tag-skip {
+      color: var(--oa-muted) !important;
+      background: rgba(255, 255, 255, .06) !important;
+      border-color: var(--oa-border) !important;
+    }
+
+    /* 阶段节点保留状态色，但改成深底上的低饱和调，别整块亮起来 */
+    .lc-node.is-doing {
+      background: rgba(64, 158, 255, .14) !important;
+      border-color: rgba(64, 158, 255, .45) !important;
+    }
+    .lc-node.is-pass {
+      background: rgba(103, 194, 58, .14) !important;
+      border-color: rgba(103, 194, 58, .45) !important;
+    }
+    .lc-node.is-block {
+      background: rgba(245, 108, 108, .14) !important;
+      border-color: rgba(245, 108, 108, .45) !important;
+    }
+    .lc-node:hover { border-color: color-mix(in srgb, var(--oa-primary) 55%, var(--oa-border)) !important; }
+
+    /* 连接线、分隔线、对象卡描边 */
+    .lc-link { background: var(--oa-border) !important; }
+    .lc-link.is-done { background: rgba(103, 194, 58, .55) !important; }
+    .lc-detail { border-top-color: var(--oa-border) !important; }
+    .lc-obj { border-color: var(--oa-border) !important; }
+    .lc-obj-row { border-top-color: var(--oa-border) !important; }
+    .lc-obj-row.is-link:hover { background: var(--oa-hover) !important; }
+
+    /* 看板卡 / 迭代卡 / 甘特：同样是写死的 #f7f9fc 一类的浅底 */
+    .board-card,
+    .sprint-card {
+      background: var(--oa-surface-muted) !important;
+      border-color: var(--oa-border) !important;
+    }
+    .board-card .num { color: var(--oa-text) !important; }
+    .gantt-axis { border-bottom-color: var(--oa-border) !important; }
+    .gantt-row { border-bottom-color: var(--oa-border) !important; }
+    .gantt-axis .tick { color: var(--oa-muted) !important; }
+    .gantt-track {
+      background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 100%) !important;
+    }
+  }
+
+  /* 抽屉 / 弹窗会 teleport 到 body，脱离 .layout-container，按类名命中 */
+  :is(.el-drawer, .el-dialog) {
+    .pd-task,
+    .hd-stat {
+      background: var(--oa-surface-muted) !important;
+      border-color: var(--oa-border) !important;
+    }
+    .pd-name,
+    .hd-head b,
+    .hd-line1 b,
+    .hd-stat em,
+    .cs-line b,
+    .req-title { color: var(--oa-text) !important; }
+    .pd-meta,
+    .pd-hours,
+    .pd-hint,
+    .hd-user,
+    .hd-remark,
+    .cs-line span,
+    .req-task,
+    .req-code { color: var(--oa-muted) !important; }
+    .pd-chip {
+      background: transparent !important;
+      border-color: var(--oa-border) !important;
+      color: var(--oa-muted) !important;
+    }
+    .close-summary {
+      background: var(--oa-surface-muted) !important;
+      border-color: var(--oa-border) !important;
+    }
+  }
+
+}
+
+/* 版本发布详情页（release-detail.vue）：页面样式写死浅色（白底 descriptions、
+   #303133 标题、浅底状态胶囊），midnight 下全是亮块——与项目详情页同款处理。
+   只挂 midnight，dark / glass / light 不命中 */
+:root[data-theme='midnight'] .layout-container .rdm-page {
+  /* 描述表格（版本号/目标环境…）：白底换面板底 */
+  .detail-card.el-descriptions {
+    --el-descriptions-item-bordered-label-background: var(--oa-surface-muted);
+  }
+  .detail-card .el-descriptions__body { background: var(--oa-surface) !important; }
+  .detail-card .el-descriptions__cell { border-color: var(--oa-border) !important; }
+  .detail-card .el-descriptions__label { color: var(--oa-muted) !important; }
+  .detail-card .el-descriptions__content { color: var(--oa-text) !important; }
+
+  /* 层级文字 */
+  .detail-title,
+  .rv-title,
+  .rv-sub,
+  .rv-stat b,
+  .rv-log-name { color: var(--oa-text) !important; }
+  .release-content,
+  .rv-stat,
+  .rv-log,
+  .rv-log-time,
+  .rv-log-remark,
+  .ds-empty { color: var(--oa-muted) !important; }
+
+  /* 提示色在深底上提亮一档 */
+  .rv-block { color: #ffb0cb !important; }
+  .rv-ok { color: #8de2ca !important; }
+
+  /* 状态胶囊：浅底换成半透明色调（项目详情 lc-tag 同一套） */
+  .ds-tag-pass {
+    color: #8de2ca !important;
+    background: rgba(34, 160, 107, .2) !important;
+    border-color: rgba(34, 160, 107, .4) !important;
+  }
+  .ds-tag-doing {
+    color: #a9ccff !important;
+    background: rgba(47, 125, 225, .22) !important;
+    border-color: rgba(47, 125, 225, .45) !important;
+  }
+  .ds-tag-warn {
+    color: #f0bf79 !important;
+    background: rgba(230, 162, 60, .16) !important;
+    border-color: rgba(230, 162, 60, .38) !important;
+  }
+  .ds-tag-block {
+    color: #ffb0cb !important;
+    background: rgba(197, 59, 70, .22) !important;
+    border-color: rgba(197, 59, 70, .45) !important;
+  }
+  .ds-tag-todo,
+  .ds-tag-na {
+    color: var(--oa-muted) !important;
+    background: rgba(255, 255, 255, .06) !important;
+    border-color: var(--oa-border) !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 台账页（逾期台账 / 考核台账）                                        */
+/* 结构与系统其他台账页一致，深色下只需换底与边框，不改结构。            */
+/* ------------------------------------------------------------------ */
+:root:is([data-theme='dark'], [data-theme='midnight'], [data-theme='glass']) {
+  .layout-container .ledger-page {
+    .status-tabs { background: var(--oa-surface) !important; border-bottom-color: var(--oa-border) !important; }
+    .stab { color: var(--oa-muted) !important; }
+    .stab:hover,
+    .stab.active { color: var(--oa-primary) !important; }
+    .stab.active::after { background: var(--oa-primary) !important; }
+    .stab-num { background: rgba(255, 255, 255, .08) !important; color: var(--oa-muted) !important; }
+    .stab.active .stab-num {
+      background: color-mix(in srgb, var(--oa-primary) 22%, transparent) !important;
+      color: var(--oa-primary) !important;
+    }
+
+    .list-card,
+    .panel { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+    .tbl-title,
+    .panel-caption h2 { color: var(--oa-text) !important; }
+    .panel-caption p { color: var(--oa-muted) !important; }
+
+    /* Hero：结构与流程中心一致，只换底 */
+    .ledger-hero { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; box-shadow: none !important; }
+    .hero-copy h1 { color: var(--oa-text) !important; }
+    /* 英文眉题（OVERDUE LEDGER 等）是 p 标签，但样式要跟首页一致：
+       主题色、11px 加粗、字距 1.1px——不能被下面的正文 p 规则染成灰蓝 */
+    .hero-kicker { color: var(--oa-primary) !important; font-size: 11px !important; font-weight: 700 !important; letter-spacing: 1.1px !important; }
+    .hero-copy p:not(.hero-kicker),
+    .hero-hint { color: var(--oa-muted) !important; }
+
+    /* 统计卡：浅色版靠白底 + 柔光，深色下改成面板底，柔光继续跟 --tone 走 */
+    .stat-card { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; box-shadow: none !important; }
+    .stat-card:hover { box-shadow: 0 8px 22px rgba(0, 0, 0, .35) !important; }
+    .stat-icon { background: color-mix(in srgb, var(--tone) 22%, transparent) !important; }
+    .info .num { color: var(--oa-text) !important; }
+    .info .num em,
+    .info .title { color: var(--oa-muted) !important; }
+
+    /* 排行条 */
+    .rank-item { border-bottom-color: var(--oa-border) !important; }
+    .rank-bar { background: color-mix(in srgb, var(--oa-border) 70%, transparent) !important; }
+    .rank-name { color: var(--oa-text) !important; }
+    .rank-dept,
+    .filter-row .text-mute { color: var(--oa-muted) !important; }
+
+    /* 抽屉里的汇总小块 */
+    .ds-item { background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; }
+    .ds-item span { color: var(--oa-muted) !important; }
+    .ds-item b { color: var(--oa-text) !important; }
+
+    .num { color: var(--oa-text) !important; }
+    .text-mute,
+    .divider { color: var(--oa-muted) !important; }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 合同台账（/contract/list）                                          */
+/* 该页根类是 .ct-list-page，不在 .rdm-page / .ledger-page 作用域内，    */
+/* 前面几组页面级覆盖都命不中，于是页签条和列表卡片一直是白底。          */
+/* 只挂 midnight：light / dark / glass 各走各的，一行都不受影响。        */
+/* ------------------------------------------------------------------ */
+:root[data-theme='midnight'] .layout-container .ct-list-page {
+
+  .status-tabs {
+    background: var(--oa-surface) !important;
+    border-bottom-color: var(--oa-border) !important;
+  }
+  .stab { color: var(--oa-muted) !important; }
+  .stab:hover,
+  .stab.active { color: var(--oa-primary) !important; }
+  .stab.active::after { background: var(--oa-primary) !important; }
+
+  .list-card {
+    background: var(--oa-surface) !important;
+    border-color: var(--oa-border) !important;
+  }
+  .tbl-title { color: var(--oa-text) !important; }
+  .f-label,
+  .prog-txt { color: var(--oa-muted) !important; }
+
+  /* 表头是 :header-cell-style 写的内联浅灰，只能靠 !important 压过去 */
+  .el-table th.el-table__cell {
+    background: var(--oa-surface-muted) !important;
+    color: var(--oa-text) !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 经营类页面私有样式（驾驶舱/预警/成本/费率/提成/应收/履约/决算）        */
+/* 根类不走 .rdm-page，统计卡、徽章、明细表写死了白底和灰阶文字，        */
+/* 前面扩展根选择器只能救通用类，这里补私有部分。light 不命中。          */
+/* ------------------------------------------------------------------ */
+:root:is([data-theme='dark'], [data-theme='midnight'], [data-theme='glass']) {
+  .layout-container :is(.alert-page, .cockpit, .commission-page, .perf-page,
+                         .cost-page, .rate-page, .recv-page, .settle-page) {
+    /* 统计卡/小卡：白底、浅灰底 → 面板底 */
+    .m-card, .f-card, .mini, .alert-item {
+      background: var(--oa-surface) !important;
+      border-color: var(--oa-border) !important;
+    }
+    .mini-card, .f-card { background: var(--oa-surface-muted) !important; }
+
+    /* 预警条目按级别的浅色底 → 半透明同色系 */
+    .alert-item[class*='lv-block'] { background: rgba(197, 59, 70, .14) !important; border-color: rgba(197, 59, 70, .38) !important; }
+    .alert-item[class*='lv-warn']  { background: rgba(230, 162, 60, .12) !important; border-color: rgba(230, 162, 60, .34) !important; }
+    .alert-item[class*='lv-pass']  { background: rgba(103, 194, 58, .10) !important; border-color: rgba(103, 194, 58, .28) !important; }
+
+    /* 灰阶文字：标签/提示 → muted，数值/标题 → text */
+    .m-label, .m-sub, .f-label, .f-sub, .mini-label, .mini-hint,
+    .stat-label, .stat-hint, .section-tip, .proj-sub, .p-sub, .card-extra,
+    .card-hint, .hint, .a-msg, .work-head .label, .tier-label, .unit,
+    .chk-level, .chk-msg {
+      color: var(--oa-muted) !important;
+    }
+    .m-value, .f-value, .mini-value, .stat-value,
+    .a-title, .chk-name, .block-title {
+      color: var(--oa-text) !important;
+    }
+    /* 语义色在深底上提亮一档（与 ds-tag 同一套），别被上面的 text 覆盖吞掉 */
+    .m-value.ok, .m-value.good, .stat-value.ok, .ok,
+    .risk-pass { color: #8de2ca !important; }
+    .m-value.warn, .stat-value.warn, .f-value.warn, .warn,
+    .risk-warn { color: #f0bf79 !important; }
+    .m-value.danger, .stat-value.danger, .f-value.danger, .danger,
+    .risk-block, .loss, .minus { color: #ff9aae !important; }
+
+    /* 状态徽章：浅色底 → 半透明 */
+    .tag-block, .badge-block, .chk-block, .tab-badge {
+      color: #ffb0cb !important;
+      background: rgba(197, 59, 70, .2) !important;
+      border-color: rgba(197, 59, 70, .4) !important;
+    }
+    .tag-warn, .badge-warn, .chk-warn {
+      color: #f0bf79 !important;
+      background: rgba(230, 162, 60, .15) !important;
+      border-color: rgba(230, 162, 60, .35) !important;
+    }
+    .badge-pass, .chk-pass {
+      color: #8de2ca !important;
+      background: rgba(34, 160, 107, .18) !important;
+      border-color: rgba(34, 160, 107, .35) !important;
+    }
+
+    /* 决算明细表 / 检查清单 */
+    .check-list li { border-color: var(--oa-border) !important; }
+    .calc-table td { color: var(--oa-muted) !important; border-bottom-color: var(--oa-border) !important; }
+    .calc-table td.num { color: var(--oa-text) !important; }
+    .calc-table tr.group td { background: var(--oa-surface-muted) !important; color: var(--oa-muted) !important; }
+    .calc-table tr.total td { color: var(--oa-text) !important; border-top-color: var(--oa-border) !important; }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 我的待办（my-work.vue，根类 .mw-page）：卡片、徽章、tag 全是写死浅色  */
+/* ------------------------------------------------------------------ */
+:root:is([data-theme='dark'], [data-theme='midnight'], [data-theme='glass']) {
+  .layout-container .mw-page {
+    .mw-title, .mw-card-title, .mw-name { color: var(--oa-text) !important; }
+    .mw-tip, .mw-total, .mw-loading, .mw-meta, .mw-row-empty { color: var(--oa-muted) !important; }
+
+    .mw-card { background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+    .mw-card.is-empty { background: var(--oa-surface-muted) !important; }
+    .mw-card-count { color: #fff !important; background: #2878f0 !important; }
+    .mw-card-count.is-zero { color: var(--oa-muted) !important; background: var(--oa-surface-muted) !important; }
+
+    .mw-row { border-top-color: var(--oa-border) !important; }
+    .mw-row:hover { background: rgba(40, 120, 240, .1) !important; }
+    .mw-go { color: #5c9dff !important; }
+
+    /* 状态 tag：浅色底 → 半透明同色系（与 ds-tag 同一套） */
+    .mw-tag-pass { color: #8de2ca !important; background: rgba(34, 160, 107, .18) !important; border-color: rgba(34, 160, 107, .35) !important; }
+    .mw-tag-warn { color: #f0bf79 !important; background: rgba(230, 162, 60, .15) !important; border-color: rgba(230, 162, 60, .35) !important; }
+    .mw-tag-block { color: #ffb0cb !important; background: rgba(197, 59, 70, .2) !important; border-color: rgba(197, 59, 70, .4) !important; }
+    .mw-tag-todo { color: var(--oa-muted) !important; background: var(--oa-surface-muted) !important; border-color: var(--oa-border) !important; }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* el-descriptions（border 模式）暗色适配：文字色 index.scss 已处理，    */
+/* 但 label 浅蓝底、内容白底、亮边框没处理——只有流程详情等个别页面      */
+/* 单独适配过。这里对全部暗色主题统一补齐，light 不命中。               */
+/* ------------------------------------------------------------------ */
+:root:is([data-theme='dark'], [data-theme='midnight'], [data-theme='glass']) {
+  .layout-container .el-descriptions {
+    --el-descriptions-item-bordered-label-background: var(--oa-surface-muted);
+  }
+  .layout-container .el-descriptions__body { background: var(--oa-surface) !important; }
+  .layout-container .el-descriptions__label {
+    background: var(--oa-surface-muted) !important;
+    color: var(--oa-muted) !important;
+  }
+  .layout-container .el-descriptions__cell { border-color: var(--oa-border) !important; }
+  .layout-container .el-descriptions__content { color: var(--oa-text) !important; }
+}

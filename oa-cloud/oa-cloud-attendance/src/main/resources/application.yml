@@ -1,0 +1,109 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /attendance
+
+spring:
+  application:
+    name: oa-cloud-attendance
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/oasys?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      test-while-idle: true
+      validation-query: SELECT 1
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+
+# MyBatis Plus
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.oacloud.attendance.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      table-prefix: aoa_
+
+# Knife4j / OpenAPI
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'attendance'
+      display-name: '考勤日程服务接口'
+      paths-to-match: '/**'
+      packages-to-scan: com.oacloud.attendance.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# 自定义配置
+oa:
+  file:
+    root-path: ./data/files
+    img-path: ./data/images
+    attachment-path: ./data/attachments
+
+# 考勤旷工扫描：在下班打卡窗口结束后执行（默认 20:05）
+attendance:
+  absent-scan-cron: "0 5 20 * * ?"
+  # 打卡位置校验：中心点=湖南科技职业学院天心校区北院（WGS-84，与浏览器原生定位同坐标系）
+  # 以下仅为"管理员后台从未配置过"时的兜底默认值；正式配置在「考勤管理 → 打卡位置」维护，
+  # 保存后落库 aoa_attendance_setting，以库里的值为准
+  location:
+    enabled: true
+    name: 湖南科技职业学院（天心校区北院）
+    longitude: 112.98575
+    latitude: 28.01056
+    radius-meters: 800
+    # 拿不到定位或精度不足时：false=放行但标记"未校验"，true=拒绝打卡
+    block-when-unavailable: false
+  # 定位未校验核验：挂起超过 N 天未核验视为超期（只提醒催办，不自动判定结果）
+  verify:
+    overdue-days: 7
+  # 人脸打卡：以下仅为"管理员后台从未配置过"时的兜底默认值，
+  # 正式配置在考勤管理后台维护，保存后落库 aoa_attendance_setting，以库里的值为准
+  face:
+    # 是否启用人脸打卡（默认关闭，管理员在后台打开后才生效）
+    enabled: false
+    # 识别方案：BROWSER=浏览器端提特征（零安装，PC 端 localhost 即可用）
+    provider: BROWSER
+    # 相似度阈值：大于等于该值判定为本人；建议 0.55~0.70，太高容易把本人判成不通过
+    threshold: 0.60
+    # 是否要求活体检测通过
+    liveness-enabled: true
+    # 员工没录过人脸时：false=放行并在考勤备注提示，true=拒绝打卡
+    require-enroll: false
+    # 人脸不通过或取不到画面时：true=拒绝打卡
+    block-when-failed: true

@@ -1,0 +1,106 @@
+server:
+  port: 8094
+  servlet:
+    context-path: /rdm
+
+spring:
+  application:
+    name: oa-cloud-rdm
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+    # 不起 Nacos，用 SimpleDiscoveryClient 把服务名映射到固定地址（研发服务需要调流程/邮件服务）
+    discovery:
+      client:
+        simple:
+          instances:
+            oa-cloud-process:
+              - uri: ${OA_PROCESS_URL:http://localhost:8083}
+            oa-cloud-mail:
+              - uri: ${OA_MAIL_URL:http://localhost:8087}
+            oa-cloud-system:
+              - uri: ${OA_SYSTEM_URL:http://localhost:8081}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/oasys?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      test-while-idle: true
+      validation-query: SELECT 1
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'rdm'
+      display-name: '工程项目业务接口'
+      paths-to-match: '/**'
+      packages-to-scan: com.oacloud.rdm.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# 工程业务开关
+oa:
+  rdm:
+    # 成本归集是否自动写入 rdm_cost_ledger（物资出库/分包结算/台班）
+    auto-cost-ledger: true
+    alert:
+      # 经营预警推送：none 只落站内台账；wecom / ding / both 同时推群机器人
+      # 默认关，配好 webhook 再打开
+      channel: none
+      # 群里是否带金额。默认 false：项目欠款金额推到群里等于全组可见
+      include-amount: false
+      # 单次 HTTP 超时（毫秒）
+      timeout-ms: 5000
+      wecom:
+        # 群机器人 webhook，形如 https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx
+        webhook: ${OA_WECOM_WEBHOOK:}
+      ding:
+        # 形如 https://oapi.dingtalk.com/robot/send?access_token=xxx
+        webhook: ${OA_DING_WEBHOOK:}
+        # 安全设置选「加签」时必填；选「关键词」或「IP 白名单」可留空
+        secret: ${OA_DING_SECRET:}
+  sheet:
+    # 表格内核已并入研发服务，行级可见范围与建任务都走进程内调用；
+    # 只有 AI 生成能力还在独立服务上，仍需跨服务地址。
+    ai-url: ${OA_AI_URL:http://localhost:8090/ai}
+    automation:
+      # 定时扫描触发型自动化规则的间隔（毫秒）
+      scan-delay-ms: 60000
+  jwt:
+    secret: oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+    expire: 86400000
