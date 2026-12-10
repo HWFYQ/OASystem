@@ -32,7 +32,7 @@ management:
 
 oa:
   jwt:
-    secret: oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+    secret: ${JWT_SECRET:oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm}
     expire: 86400000
   screen:
     # 聚合结果缓存时长（秒）。大屏数据是统计快照，短时间内重复查询没必要每次都扫表。

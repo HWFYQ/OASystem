@@ -102,5 +102,5 @@ oa:
       # 定时扫描触发型自动化规则的间隔（毫秒）
       scan-delay-ms: 60000
   jwt:
-    secret: oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+    secret: ${JWT_SECRET:oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm}
     expire: 86400000

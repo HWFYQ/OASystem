@@ -67,5 +67,5 @@ management:
 
 oa:
   jwt:
-    secret: oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+    secret: ${JWT_SECRET:oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm}
     expire: 86400000

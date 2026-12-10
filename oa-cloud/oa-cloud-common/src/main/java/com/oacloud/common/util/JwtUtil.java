@@ -22,11 +22,19 @@ import java.util.Map;
  */
 public class JwtUtil {
 
-    /** JWT密钥 (生产环境请配置化) */
+    /** JWT密钥：优先读 JWT_SECRET 环境变量，未设置时使用本地开发默认值（生产环境务必通过环境变量覆盖） */
     // HS256 算法要求密钥长度至少 256 位（32 字节），否则签名时会抛异常
-    private static final String SECRET = "oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm";
+    private static final String SECRET = resolveSecret();
     // 由字符串密钥构造 HMAC-SHA256 的 SecretKey 对象（类加载时构造一次，全局复用）
     private static final SecretKey SECRET_KEY = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+
+    private static String resolveSecret() {
+        String env = System.getenv("JWT_SECRET");
+        if (env != null && !env.isBlank() && env.getBytes(StandardCharsets.UTF_8).length >= 32) {
+            return env;
+        }
+        return "oa-cloud-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm";
+    }
 
     /** Token过期时间: 24小时 */
     private static final long EXPIRE_TIME = 24 * 60 * 60 * 1000L;
