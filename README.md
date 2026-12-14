@@ -50,28 +50,55 @@
 
 - 运营总览（组织版 / 个人版）、审批专项、考勤专项、AI 使用监控、系统治理多屏切换
 
-## 系统架构
+## 主要页面展示
 
-前端统一请求网关，网关按 `/api/{服务}/**` 将请求重写到对应微服务；服务之间通过 Feign 调用，必要时接入 Nacos 做服务发现。
+### 1. AI 智能助手 · 工具调用（预约线上会议）
 
-```mermaid
-flowchart LR
-    A[Web 端 Vue 3] --> G[oa-cloud-gateway :8080]
-    M[移动端 uni-app] --> G
-    G --> S1[system 用户/权限]
-    G --> S2[attendance 考勤]
-    G --> S3[process 流程审批]
-    G --> S4[task 任务]
-    G --> S5[notice 公告]
-    G --> S6[file 文件]
-    G --> S7[mail 邮件]
-    G --> S8[discuss 讨论区]
-    G --> S9[address 通讯录]
-    G --> S10[ai AI 助手]
-    G --> S11[im 即时通讯]
-    G --> S12[screen 数据大屏]
-    G --> S13[rdm 研发管理]
-```
+![AI 智能助手-工具调用](screenshots/ai-assistant-meeting.png)
+
+### 2. AI 智能助手 · 查待审批与制度问答
+
+![AI 智能助手-查待审批与制度问答](screenshots/ai-assistant-todo.png)
+
+### 3. AI 定时任务
+
+![AI 定时任务](screenshots/ai-scheduled-task.png)
+
+### 4. 流程中心
+
+![流程中心](screenshots/process-list.png)
+
+### 5. 发起流程
+
+![发起流程](screenshots/process-create.png)
+
+### 6. 考勤打卡
+
+![考勤打卡](screenshots/attendance.png)
+
+### 7. 邮件中心
+
+![邮件中心](screenshots/mail.png)
+
+### 8. 即时通讯
+
+![即时通讯](screenshots/im.png)
+
+### 9. 文件管理
+
+![文件管理](screenshots/file.png)
+
+### 10. 会议管理
+
+![会议管理](screenshots/meeting.png)
+
+### 11. 研发项目管理（SDLC 七阶段）
+
+![研发项目管理](screenshots/rdm-project.png)
+
+### 12. 数据大屏
+
+![数据大屏](screenshots/dashboard-screen.png)
 
 ## 技术栈
 
